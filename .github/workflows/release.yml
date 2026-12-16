@@ -1,0 +1,32 @@
+name: Release
+# Push a tag like v1.0.0 to build all platforms and publish a GitHub Release.
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - run: python3 scripts/check-i18n.py
+      - run: ./build.sh
+      - name: Package
+        run: |
+          cd dist
+          for f in aktar-windows.exe aktar-windows-arm64.exe; do
+            n=${f%.exe}; mkdir "$n"; cp "$f" "$n/aktar.exe"; cp ../README.md ../README.tr.md ../LICENSE "$n/"; zip -qr "$n.zip" "$n"; rm -r "$n" "$f"
+          done
+          for f in aktar-mac-apple-silicon aktar-mac-intel aktar-linux; do
+            mkdir "$f-pkg"; cp "$f" "$f-pkg/aktar"; chmod +x "$f-pkg/aktar"; cp ../README.md ../README.tr.md ../LICENSE "$f-pkg/"
+            tar -czf "$f.tar.gz" "$f-pkg"; rm -r "$f-pkg" "$f"
+          done
+          sha256sum * > SHA256SUMS.txt
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "Aktar $GITHUB_REF_NAME" --generate-notes

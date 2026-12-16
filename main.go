@@ -35,6 +35,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	qrcode "github.com/skip2/go-qrcode"
@@ -75,6 +76,55 @@ type server struct {
 	ip       string
 	sessions map[string]time.Time
 	done     map[string]string // yükleme id -> son dosya adı
+
+	// Bu bilgisayardaki arayüz sekmesi kapanınca programın da kapanması için.
+	started  time.Time
+	hostSeen bool
+	lastHost time.Time
+	byeAt    time.Time
+	busy     atomic.Int32 // sürmekte olan yükleme/indirme sayısı
+}
+
+func (s *server) touchHost() {
+	s.hostSeen = true
+	s.lastHost = time.Now()
+	s.byeAt = time.Time{}
+}
+
+// handleBye: arayüz sekmesi kapanırken tarayıcı bunu bildirir (sendBeacon).
+func (s *server) handleBye(w http.ResponseWriter, r *http.Request) {
+	s.mu.Lock()
+	s.byeAt = time.Now()
+	s.mu.Unlock()
+	w.WriteHeader(204)
+}
+
+// watchHost: arayüz sekmesi kapandıysa (ve aktarım sürmüyorsa) programı sonlandırır.
+func (s *server) watchHost() {
+	const grace = 10 * time.Second      // sayfa yenilemeye tolerans
+	const silence = 3 * time.Minute     // sinyal tamamen kesildiyse
+	const neverOpened = 3 * time.Minute // arayüz hiç açılmadıysa
+	for range time.Tick(2 * time.Second) {
+		if s.busy.Load() > 0 {
+			continue
+		}
+		s.mu.Lock()
+		now := time.Now()
+		quit := false
+		switch {
+		case !s.hostSeen:
+			quit = now.Sub(s.started) > neverOpened
+		case !s.byeAt.IsZero():
+			quit = now.Sub(s.byeAt) > grace
+		default:
+			quit = now.Sub(s.lastHost) > silence
+		}
+		s.mu.Unlock()
+		if quit {
+			fmt.Println("  Arayüz kapandı, Aktar da kapanıyor.")
+			os.Exit(0)
+		}
+	}
 }
 
 func randHex(n int) string {
@@ -270,6 +320,7 @@ func (s *server) handleState(w http.ResponseWriter, r *http.Request, role string
 	s.pruneSessions()
 	st := map[string]any{"role": role, "https": s.https}
 	if role == "host" {
+		s.touchHost()
 		st["ips"] = s.ips
 		st["ip"] = s.ip
 		st["url"] = s.pairURL()
@@ -435,6 +486,8 @@ func (s *server) uploadDest(role string) string {
 
 // Parçalı, devam ettirilebilir yükleme: her parça mevcut .part dosyasının sonuna eklenir.
 func (s *server) handleUpload(w http.ResponseWriter, r *http.Request, role string) {
+	s.busy.Add(1)
+	defer s.busy.Add(-1)
 	if r.Method != http.MethodPost {
 		http.Error(w, "POST gerekli", 405)
 		return
@@ -560,6 +613,8 @@ func (s *server) resolveFile(role string, q map[string][]string) (string, string
 }
 
 func (s *server) handleDownload(w http.ResponseWriter, r *http.Request, role string) {
+	s.busy.Add(1)
+	defer s.busy.Add(-1)
 	dir, name, ok := s.resolveFile(role, r.URL.Query())
 	if !ok {
 		http.NotFound(w, r)
@@ -774,6 +829,7 @@ func main() {
 	dir := flag.String("dir", filepath.Join(home, "Aktar"), "dosyaların tutulacağı ana klasör")
 	port := flag.Int("port", 8443, "dinlenecek port (doluysa sonrakiler denenir)")
 	noBrowser := flag.Bool("no-browser", false, "tarayıcıyı otomatik açma")
+	keep := flag.Bool("keep", false, "tarayıcı sekmesi kapanınca programı kapatma")
 	plain := flag.Bool("http", false, "HTTPS yerine şifresiz HTTP kullan (sertifika uyarısı çıkmaz ama trafik şifrelenmez)")
 	flag.Parse()
 
@@ -783,6 +839,7 @@ func main() {
 		https:    !*plain,
 		sessions: map[string]time.Time{},
 		done:     map[string]string{},
+		started:  time.Now(),
 	}
 	os.MkdirAll(s.recvDir, 0o755)
 	os.MkdirAll(s.sendDir, 0o755)
@@ -808,6 +865,7 @@ func main() {
 	mux.HandleFunc("/api/upload/cancel", s.auth(s.handleUploadCancel))
 	mux.HandleFunc("/api/delete", s.hostOnly(s.handleDelete))
 	mux.HandleFunc("/api/open", s.hostOnly(s.handleOpen))
+	mux.HandleFunc("/api/bye", s.hostOnly(s.handleBye))
 	mux.HandleFunc("/dl", s.auth(s.handleDownload))
 	mux.Handle("/i18n/", i18nHandler())
 	handler := secure(mux)
@@ -868,9 +926,12 @@ func main() {
 		fmt.Println()
 		fmt.Println(q.ToSmallString(false))
 	}
-	fmt.Println("  Kapatmak için bu pencereyi kapat (Ctrl+C).")
+	fmt.Println("  Tarayıcı sekmesini kapatınca Aktar da kapanır (Ctrl+C ile de kapatabilirsin).")
 	if !*noBrowser {
 		openBrowser(hostURL)
 	}
-	select {}
+	if *keep || *noBrowser {
+		select {}
+	}
+	s.watchHost()
 }

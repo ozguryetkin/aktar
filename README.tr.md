@@ -1,27 +1,97 @@
 # Aktar
 
-Bilgisayar ↔ telefon arasında, **kalite kaybı olmadan**, yerel ağda dosya/foto/video aktarımı.
-Telefona uygulama kurulmaz; QR kodu okutmak yeter. Hiçbir veri internete çıkmaz.
+**Telefon ile bilgisayar arasında Wi-Fi üzerinden dosya aktar. Uygulama yok, bulut yok, orijinal kalite.**
 
-## Kullanım
-1. Bilgisayarında programı çalıştır (Windows: `aktar-windows.exe`, Mac: `aktar-mac-apple-silicon` veya `aktar-mac-intel`).
-2. Tarayıcıda açılan ekranda QR kod görünür. Telefonun kamerasıyla okut (aynı Wi-Fi).
-3. Telefon ilk seferde "güvenli değil" uyarısı verir → *Gelişmiş › Devam et*. (Sertifikayı program üretir; bağlantı şifrelidir.)
-4. Telefondan **Dosya / foto / video seç** → bilgisayarda `~/Aktar/Gelenler` klasörüne düşer.
-   Bilgisayardan dosya sürükle → telefonda "Bilgisayardan gelenler" listesinden indirilir.
+*Aktar*, "aktar onu" demektir (okunuşu **AK-tar**). English: [README.md](README.md) · *Gönder gelsin.*
 
-## İlk çalıştırmada
-- **Windows:** Güvenlik Duvarı sorarsa *Özel ağlar* için **İzin ver**'i seç.
-- **Mac:** "Gelen bağlantılara izin ver" sorusuna **İzin ver** de. İlk açılışta "doğrulanamadı" derse
-  Terminalden: `chmod +x aktar-mac-*` ve `xattr -d com.apple.quarantine aktar-mac-*`.
+Bilgisayarda küçük bir programı çalıştır, telefonla QR kodu okut; fotoğraf, video ve dosyaları iki yönde, kalite kaybı olmadan aktar. Telefona hiçbir şey kurulmaz, hiçbir veri yerel ağdan dışarı çıkmaz.
+
+<p align="center"><img src="docs/img/tr-pc-pair.png" alt="Bilgisayardaki Aktar ekranı ve eşleştirme QR kodu" width="820"></p>
+
+## Özellikler
+
+- **Orijinal kalite**: dosyalar yeniden sıkıştırılmaz, küçültülmez.
+- **Telefona uygulama yok**: telefon tarayıcısı yeter (Android ve iPhone/iPad).
+- **Özel**: trafik Wi-Fi’ında kalır ve TLS ile şifrelenir. Eşleşme, 15 dakika geçerli, tek kullanımlık QR ile yapılır.
+- **Büyük dosyalar sorun değil**: parçalı, kaldığı yerden devam eden yükleme.
+- **Windows, macOS ve Linux**: kurulum gerektirmeyen tek küçük dosya.
+- **Sessiz çalışır**: Windows’ta siyah pencere açılmaz; tarayıcı sekmesini kapatınca kendiliğinden kapanır.
+- **17 dil**: önce Türkçe ve Türk dilleri (Türkçe, Azerbaycanca, Kazakça, Özbekçe, Türkmence, Kırgızca), sonra İspanyolca, İngilizce, Almanca, Fransızca, İtalyanca, Rusça, Ukraynaca, Lehçe, Estonca, Japonca, Çince. Dil otomatik seçilir; küre düğmesinden değişir.
+
+## Hızlı başlangıç
+
+1. [Sürümler](../../releases) sayfasından sistemine uygun dosyayı **indir** ve çalıştır. Windows’ta `aktar.exe`’ye çift tıkla. Tarayıcında QR kodlu Aktar sayfası açılır.
+2. Telefonunun kamerasıyla QR kodu **okut** (telefon aynı Wi-Fi’da olmalı).
+3. **Sertifikaya bir kez güven.** Aktar kendi güvenlik sertifikasını ürettiği için telefon ilk seferde uyarı verir ([Telefon uyarısı](#telefon-uyarısı)). Bağlantı yine şifrelidir.
+4. **Aktar.** Bilgisayardaki sayfa "Telefon bağlı" der.
+
+<p align="center"><img src="docs/img/tr-pc-connected.png" alt="Telefon bağlandıktan sonra bilgisayardaki Aktar ekranı" width="820"></p>
+
+### Telefondan bilgisayara
+
+Telefonda **Dosya, foto veya video seç**’e dokun. Dosyalar kullanıcı klasöründeki `Aktar/Gelenler` klasörüne düşer; bilgisayar sayfasındaki **Klasörü aç** düğmesi onu açar.
+
+<p align="center"><img src="docs/img/tr-phone-send.png" alt="Telefonda Aktar, Gönder sekmesi" width="300"></p>
+
+### Bilgisayardan telefona
+
+Dosyaları bilgisayar sayfasına sürükle (ya da yapıştır, ya da **Dosya seç**). Telefonda **Al** sekmesini aç, **İndir**’e dokun (fotoğraf ve videoları galeriye eklemek için **Kaydet**).
+
+<p align="center"><img src="docs/img/tr-phone-receive.png" alt="Telefonda Aktar, Al sekmesi" width="300"></p>
+
+Bitirmek için tarayıcı sekmesini kapatman yeter. Aktar birkaç saniye bekler (sayfayı yenilersen kapanmasın diye), aktarım sürmüyorsa kendiliğinden kapanır. Açık kalmasını istersen `-keep` kullan.
+
+## iPhone ve iPad
+
+Evet, iPhone ve iPad ile de aynı şekilde çalışır; Safari yeterli, bilgisayar Windows, Mac ya da Linux olabilir. Telefona bir şey kurulmaz. iPhone için iki not:
+
+- **Orijinal fotoğraflar:** iOS fotoğraf seçici HEIC’i bazen JPEG’e çevirir. Orijinal kalsın diye *Ayarlar › Fotoğraflar › Mac’e veya PC’ye aktar › Orijinalleri koru* seçili olsun. **Dosyalar** uygulamasından seçilenler her zaman olduğu gibi gider.
+- **Fotoğraflara kaydetme:** **Kaydet** düğmesini kullan (paylaşım menüsü açılır, *Görüntüyü Kaydet / Videoyu Kaydet*). **İndir** dosyayı Dosyalar uygulamasına kaydeder.
+
+## Telefon uyarısı
+
+Aktar kendi sertifikasını ürettiği için telefon tarayıcısı ilk bağlanışta "bağlantı gizli değil" der. Bu beklenen bir durumdur.
+
+| Telefon | Dokunacakların |
+|---|---|
+| iPhone / iPad (Safari) | *Ayrıntıları Göster* › *bu web sitesini ziyaret et* › *Web Sitesini Ziyaret Et* |
+| Android (Chrome) | *Gelişmiş* › *… sitesine ilerle (güvenli değil)* |
+
+## İlk çalıştırma
+
+- **Windows:** Güvenlik Duvarı sorarsa **Özel ağlar** için izin ver. SmartScreen imzasız uygulama uyarısı verebilir: *Ek bilgi › Yine de çalıştır*.
+- **macOS:** "Gelen bağlantılara izin ver" sorusuna izin ver. Gatekeeper engellerse: `chmod +x aktar` ve `xattr -d com.apple.quarantine aktar`.
+- **Bağlanamıyor mu?** İkisinin de aynı Wi-Fi’da olduğundan emin ol ("istemci yalıtımı" olan misafir ağı olmasın). Bilgisayar sayfasındaki *Telefon bağlanamıyor mu?* bölümünde başka ağ adresleri de var.
 
 ## Seçenekler
-`-dir <klasör>` ana klasör · `-port 8443` · `-no-browser` · `-http` (uyarısız ama şifresiz; önerilmez)
+
+`-dir <klasör>` ana klasör · `-port 8443` · `-no-browser` (açık kalır) · `-keep` (sekme kapanınca kapanma) · `-http` (şifresiz, önerilmez)
+
+Windows’ta programın konsol penceresi yoktur; çıktısını görmek istersen bir terminalden başlat.
 
 ## Güvenlik
-- QR'daki anahtar tek kullanımlık ve 15 dk geçerli; okutulunca yenisi üretilir.
-- Trafik TLS ile şifrelenir. Bu bilgisayar dışındaki cihazlar yalnızca eşleşince erişir.
-- Dosya adları temizlenir (klasör dışına yazma engelli). "Bağlantıları kes" tüm oturumları düşürür.
+
+- QR’daki anahtar tek kullanımlıktır ve 15 dakika geçerlidir; her eşleşmeden sonra yenisi üretilir.
+- Kontrol sayfasını yalnızca bu bilgisayar açabilir; eşleşen telefonlar yalnızca dosya gönderebilir ve senin hazırladıklarını alabilir. **Bağlantıları kes** tüm oturumları düşürür.
+- Dosya adları temizlenir; ana klasör dışına yazılamaz.
+
+Güvenlik açığı bildirmek için [SECURITY.md](SECURITY.md).
 
 ## Derleme
-`go build` yeterli (Go 1.22+). Tüm platformlar için: `./build.sh`.
+
+Go 1.22 veya üstü.
+
+```bash
+go build        # bulunduğun platform
+./build.sh      # tüm platformlar, dist/ içine
+```
+
+`v1.0.0` gibi bir etiket gönderildiğinde GitHub Actions tüm platformları derler ve sürüm yayınlar.
+
+## Çeviriler
+
+Çeviriler yapay zekâ destekli ilk taslaklardır; düzeltmeler çok değerlidir. Bir metni düzeltmek için `web/i18n/<kod>.json` dosyasını düzenle. Yeni dil eklemek için `web/i18n/en.json`’u `web/i18n/<kod>.json` olarak kopyala, değerleri çevir (`{yer tutucuları}` ve HTML etiketlerini koru), `web/index.html` içindeki `LANGS` listesine bir satır ekle ve `python3 scripts/check-i18n.py` çalıştır.
+
+## Lisans
+
+[MIT](LICENSE)

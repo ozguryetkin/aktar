@@ -103,7 +103,7 @@
 "language": "Language",
 "fileTile": "FILE",
 "gateTitle": "Connection needed",
-"gateText_h": "To open this page, scan the <b>QR code</b> shown in the Aktar app on the computer with your phone camera.",
+"gateText_h": "To open this page, scan the <b>QR code</b> shown in the <b>Aktar</b> app on the computer with your phone camera.",
 "gateHint": "The QR code works once and expires quickly. If it expired, create a new one on the computer.",
 "expTitle": "QR code expired or already used",
 "expText_h": "A new QR code is shown in the <b>Aktar</b> app on the computer. Scan it again with your phone camera.",

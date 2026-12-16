@@ -759,6 +759,7 @@ function bulkDelete(btnSel, d, getList) {
 bulkDelete('#clearSend', 'send', () => files.send);
 bulkDelete('#clearRecv', 'recv', () => files.recv);
 $('#dlAll').onclick = downloadAll;
+window.addEventListener('pagehide', () => { if (role === 'host') try { navigator.sendBeacon('/api/bye'); } catch (_) {} });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { refreshState(); loadFiles(true); } });
 
 function rerender() {

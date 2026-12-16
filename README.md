@@ -6,36 +6,73 @@
 
 Run one small program on your computer, scan the QR code with your phone, and move photos, videos and files in both directions at full quality. Nothing is installed on the phone and nothing leaves your local network.
 
+<p align="center"><img src="docs/img/en-pc-pair.png" alt="Aktar on the computer, showing the pairing QR code" width="820"></p>
+
 ## Features
 
 - **Original quality**: files are never re-compressed or resized.
-- **No phone app**: the phone uses its browser (Android and iPhone).
+- **No phone app**: the phone uses its browser (Android and iPhone/iPad).
 - **Private**: traffic stays on your Wi-Fi and is encrypted with TLS. Pairing uses a single-use QR code that expires after 15 minutes.
 - **Big files are fine**: chunked, resumable uploads; downloads support ranges.
-- **Windows, macOS and Linux**: a single static binary.
-- **17 languages**: Turkish and other Turkic languages first (Turkish, Azerbaijani, Kazakh, Uzbek, Turkmen, Kyrgyz), then Spanish, English, German, French, Italian, Russian, Ukrainian, Polish, Estonian, Japanese, Chinese. The language is detected automatically and can be changed from the globe button.
+- **Windows, macOS and Linux**: a single small binary, nothing to install.
+- **Runs quietly**: no console window on Windows; it closes itself when you close its browser tab.
+- **17 languages**: Turkish and other Turkic languages first (Turkish, Azerbaijani, Kazakh, Uzbek, Turkmen, Kyrgyz), then Spanish, English, German, French, Italian, Russian, Ukrainian, Polish, Estonian, Japanese, Chinese. Detected automatically; change it with the globe button.
 
-## Usage
+## Quick start
 
-1. Run the program (`aktar-windows.exe`, `aktar-mac-apple-silicon`, `aktar-mac-intel` or `aktar-linux`). A page opens in your browser with a QR code.
-2. Scan the QR code with your phone camera (same Wi-Fi).
-3. The first time, the phone warns that the connection is not trusted because Aktar creates its own certificate. Tap *Advanced › Continue*. The connection is still encrypted.
-4. On the phone choose files to send. They land in `~/Aktar/Gelenler` ("received"). Drag files onto the computer page to make them available on the phone.
+1. **Download** the file for your system from the [Releases](../../releases) page and run it. On Windows, double-click `aktar.exe`. Your browser opens the Aktar page with a QR code.
+2. **Scan** the QR code with your phone's camera (the phone must be on the same Wi-Fi).
+3. **Trust the certificate once.** Aktar creates its own security certificate, so the phone shows a warning the first time (see [Phone warning](#phone-warning)). The connection is still encrypted.
+4. **Transfer.** The computer page now says the phone is connected.
 
-### First run
+<p align="center"><img src="docs/img/en-pc-connected.png" alt="Aktar on the computer after the phone connected" width="820"></p>
 
-- **Windows:** if the firewall asks, allow access on *Private networks*. SmartScreen may warn about an unsigned app: *More info › Run anyway*.
-- **macOS:** allow incoming connections when asked. If Gatekeeper blocks the binary: `chmod +x aktar-mac-*` and `xattr -d com.apple.quarantine aktar-mac-*`.
-- **iPhone, original photos:** enable *Settings › Photos › Transfer to Mac or PC › Keep Originals*, otherwise the photo picker may convert HEIC to JPEG.
+### Phone → computer
 
-### Options
+On the phone, tap **Choose files, photos or videos**. Files arrive in the `Aktar/Gelenler` folder in your home directory ("Received"); the **Open folder** button on the computer page opens it.
 
-`-dir <folder>` data folder · `-port 8443` · `-no-browser` · `-http` (no TLS, not recommended)
+<p align="center"><img src="docs/img/en-phone-send.png" alt="Aktar on the phone, Send tab" width="300"></p>
+
+### Computer → phone
+
+Drag files onto the computer page (or paste them, or press **Choose files**). On the phone open the **Receive** tab and tap **Download** (or **Save** to put photos and videos into the gallery).
+
+<p align="center"><img src="docs/img/en-phone-receive.png" alt="Aktar on the phone, Receive tab" width="300"></p>
+
+To stop, just close the browser tab. Aktar waits a few seconds (so a page reload does not stop it), makes sure no transfer is running, and then quits by itself. Use `-keep` if you want it to keep running.
+
+## iPhone and iPad
+
+Yes, it works with iPhone and iPad exactly the same way, from Safari, with a Windows PC, a Mac or Linux. Nothing is installed on the phone. Two iPhone-specific notes:
+
+- **Original photos:** the iOS photo picker can convert HEIC photos to JPEG. To keep originals, turn on *Settings › Photos › Transfer to Mac or PC › Keep Originals*. Files chosen from the **Files** app are always sent untouched.
+- **Saving to Photos:** use the **Save** button (opens the share sheet, then *Save Image / Save Video*). **Download** saves the file into the Files app.
+
+## Phone warning
+
+Because Aktar generates its own certificate, the phone's browser says the connection is not private the first time. This is expected.
+
+| Phone | What to tap |
+|---|---|
+| iPhone / iPad (Safari) | *Show Details* › *visit this website* › *Visit Website* |
+| Android (Chrome) | *Advanced* › *Proceed to … (unsafe)* |
+
+## First run
+
+- **Windows:** if the firewall asks, allow access on **Private networks**. SmartScreen may warn about an unsigned app: *More info › Run anyway*.
+- **macOS:** allow incoming connections when asked. If Gatekeeper blocks the binary: `chmod +x aktar` and `xattr -d com.apple.quarantine aktar`.
+- **Can't connect?** Make sure both devices are on the same Wi-Fi (not a guest network with "client isolation"). The computer page has a *Phone can't connect?* section with alternative network addresses.
+
+## Options
+
+`-dir <folder>` data folder · `-port 8443` · `-no-browser` (and keep running) · `-keep` (do not quit when the tab closes) · `-http` (no TLS, not recommended)
+
+On Windows the program has no console window; start it from a terminal if you want to see its output.
 
 ## Security
 
 - The QR token is single-use and valid for 15 minutes; a new one is issued after each pairing.
-- Only the local computer can open the control page; paired phones can only send files and fetch what you made available. "Disconnect all" revokes every session.
+- Only the local computer can open the control page; paired phones can only send files and fetch what you made available. **Disconnect all** revokes every session.
 - Filenames are sanitized, so nothing can be written outside the data folder.
 
 See [SECURITY.md](SECURITY.md) to report a vulnerability.
@@ -49,10 +86,12 @@ go build        # current platform
 ./build.sh      # all platforms into dist/
 ```
 
+Pushing a tag such as `v1.0.0` builds every platform with GitHub Actions and publishes a release.
+
 ## Translations
 
-Translations are AI-assisted first drafts and corrections are very welcome. To fix a string, edit `web/i18n/<code>.json`. To add a language, copy `web/i18n/en.json` to `web/i18n/<code>.json`, translate the values (keep `{placeholders}` and HTML tags), and add one line to the `LANGS` list in `web/index.html`.
+Translations are AI-assisted first drafts and corrections are very welcome. To fix a string, edit `web/i18n/<code>.json`. To add a language, copy `web/i18n/en.json` to `web/i18n/<code>.json`, translate the values (keep `{placeholders}` and HTML tags), add one line to the `LANGS` list in `web/index.html`, and run `python3 scripts/check-i18n.py`.
 
 ## License
 
-License to be added by the maintainer.
+[MIT](LICENSE)
