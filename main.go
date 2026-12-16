@@ -13,13 +13,14 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"crypto/x509/pkix"
-	_ "embed"
+	"embed"
 	"encoding/hex"
 	"encoding/json"
 	"encoding/pem"
 	"flag"
 	"fmt"
 	"io"
+	"io/fs"
 	"log"
 	"math/big"
 	"mime"
@@ -39,8 +40,18 @@ import (
 	qrcode "github.com/skip2/go-qrcode"
 )
 
-//go:embed web/index.html
+//go:embed web
+var webFS embed.FS
+
 var indexHTML []byte
+
+func init() {
+	b, err := webFS.ReadFile("web/index.html")
+	if err != nil {
+		panic(err)
+	}
+	indexHTML = b
+}
 
 const (
 	cookieName   = "aktar_s"
@@ -158,15 +169,43 @@ func (s *server) hostOnly(h func(http.ResponseWriter, *http.Request)) http.Handl
 	})
 }
 
-const expiredPage = `<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+// Yetkisiz/süresi dolmuş QR sayfası. Metinler /i18n/<dil>.json dosyalarından, tarayıcı diline göre gelir.
+func gatePage(kind string) string {
+	title, text, hint := "Connection needed",
+		"To open this page, scan the <b>QR code</b> shown in the Aktar app on the computer with your phone camera.",
+		"The QR code works once and expires quickly. If it expired, create a new one on the computer."
+	if kind == "exp" {
+		title, text, hint = "QR code expired or already used",
+			"A new QR code is shown in the <b>Aktar</b> app on the computer. Scan it again with your phone camera.",
+			"Typing this address by hand or opening an old link won't work; each QR works only once."
+	}
+	return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Aktar</title><body style="font-family:system-ui,sans-serif;max-width:420px;margin:15vh auto;padding:0 24px;text-align:center;line-height:1.5">
-<h2>QR kodun süresi dolmuş ya da kullanılmış</h2><p>Bilgisayardaki <b>Aktar</b> ekranında yeni bir QR kod var. Onu telefonun kamerasıyla tekrar okut.</p>
-<p style="color:#888;font-size:14px">Bu adresi elle yazmak ya da eski bir bağlantıyı açmak işe yaramaz; her QR yalnızca bir kez geçerlidir.</p></body></html>`
+<h2 id="t">` + title + `</h2><p id="x">` + text + `</p><p id="h" style="color:#888;font-size:14px">` + hint + `</p>
+<script>(async()=>{const K="` + kind + `";let c=[];try{c.push(localStorage.getItem("aktar_lang")||"")}catch(e){}
+for(const x of navigator.languages||[navigator.language])c.push((x||"").slice(0,2).toLowerCase());c.push("en");
+for(const l of c){if(!/^[a-z]{2}$/.test(l))continue;try{const r=await fetch("/i18n/"+l+".json");if(!r.ok)continue;const d=await r.json();
+const q=K==="exp"?["expTitle","expText_h","expHint"]:["gateTitle","gateText_h","gateHint"];
+document.getElementById("t").textContent=d[q[0]];document.getElementById("x").innerHTML=d[q[1]];document.getElementById("h").textContent=d[q[2]];document.documentElement.lang=l;return}catch(e){}}})()</script></body></html>`
+}
 
-const unauthorizedPage = `<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aktar</title><body style="font-family:system-ui,sans-serif;max-width:420px;margin:15vh auto;padding:0 24px;text-align:center;line-height:1.5">
-<h2>Bağlantı gerekli</h2><p>Bu sayfaya erişmek için bilgisayardaki <b>Aktar</b> ekranında görünen <b>QR kodu</b> telefonun kamerasıyla okut.</p>
-<p style="color:#888;font-size:14px">QR kod tek kullanımlıktır ve kısa süre geçerlidir. Süresi dolduysa bilgisayarda yeni QR oluştur.</p></body></html>`
+// Dil dosyaları herkese açıktır (uygulama metinleri, gizli bir şey içermez); yalnızca <kod>.json sunulur.
+func i18nHandler() http.Handler {
+	sub, err := fs.Sub(webFS, "web/i18n")
+	if err != nil {
+		panic(err)
+	}
+	fileServer := http.FileServer(http.FS(sub))
+	return http.StripPrefix("/i18n/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		n := r.URL.Path
+		if !strings.HasSuffix(n, ".json") || strings.Contains(n, "/") {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Cache-Control", "no-cache")
+		fileServer.ServeHTTP(w, r)
+	}))
+}
 
 func (s *server) handleRoot(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path != "/" {
@@ -205,9 +244,9 @@ func (s *server) handleRoot(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.WriteHeader(http.StatusUnauthorized)
 		if tokenBad {
-			io.WriteString(w, expiredPage)
+			io.WriteString(w, gatePage("exp"))
 		} else {
-			io.WriteString(w, unauthorizedPage)
+			io.WriteString(w, gatePage("gate"))
 		}
 		return
 	}
@@ -770,6 +809,7 @@ func main() {
 	mux.HandleFunc("/api/delete", s.hostOnly(s.handleDelete))
 	mux.HandleFunc("/api/open", s.hostOnly(s.handleOpen))
 	mux.HandleFunc("/dl", s.auth(s.handleDownload))
+	mux.Handle("/i18n/", i18nHandler())
 	handler := secure(mux)
 	quiet := log.New(io.Discard, "", 0)
 

@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#14213D">
 <title>Aktar</title>
+<style>html{visibility:hidden}</style>
 <style>
 :root{
   --paper:#EEF1F0; --surface:#FFFFFF; --ink:#14213D; --ink2:#53607C; --line:#D8DEDC;
@@ -188,6 +189,18 @@ body.has-mini .toasts{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 7
 .veil{position:fixed;inset:0;z-index:60;background:color-mix(in srgb,var(--navy) 88%,transparent);display:grid;place-items:center;padding:24px}
 .veil div{border:3px dashed var(--gold);border-radius:30px;width:100%;max-width:640px;padding:60px 24px;text-align:center;color:#fff;font-size:26px;font-weight:800;letter-spacing:-.01em}
 .veil small{display:block;font-size:16px;font-weight:500;color:#B6C0DA;margin-top:8px}
+/* dil seçici */
+.hr{display:flex;align-items:center;gap:8px;position:relative;min-width:0}
+.langbtn{font:inherit;font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;flex:none}
+.langbtn .ic{width:18px;height:18px}
+.hr .pill span{max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.langmenu{position:absolute;right:0;top:44px;z-index:40;width:236px;max-height:min(70vh,540px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 14px 40px rgba(0,0,0,.22)}
+.langmenu button{font:inherit;width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;min-height:44px}
+.langmenu button:hover{background:var(--soft)}
+.langmenu button[aria-checked=true]{font-weight:800}
+.langmenu button[aria-checked=true]::after{content:"✓";color:var(--ok)}
+.langmenu .sep{height:1px;background:var(--line);margin:6px 8px}
+.btn.warn{white-space:normal;text-align:center;line-height:1.25;padding-top:6px;padding-bottom:6px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:560px){.wrap{padding-left:16px;padding-right:16px}.node{min-width:56px}}
 </style>
@@ -196,12 +209,16 @@ body.has-mini .toasts{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 7
 
 <header class="wrap top">
   <div class="brand"><span class="logo"><svg viewBox="0 0 24 24"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></svg></span>Aktar</div>
-  <div class="pill" id="pill"><i></i><span id="pillTxt">Bağlanıyor…</span></div>
+  <div class="hr">
+    <button class="langbtn" id="langBtn" type="button" aria-haspopup="menu" aria-expanded="false" data-ta="aria-label=language"><span class="ic" data-i="globe"></span><span id="langCode">EN</span></button>
+    <div class="pill" id="pill"><i></i><span id="pillTxt" data-t="connecting"></span></div>
+    <div class="langmenu hidden" id="langMenu" role="menu"></div>
+  </div>
 </header>
-<div class="banner hidden" id="offline" role="alert">Bağlantı koptu. Yeniden deneniyor…</div>
+<div class="banner hidden" id="offline" role="alert" data-t="offlineBanner"></div>
 
 <div class="wrap">
-  <section class="link" id="link" data-s="wait" aria-label="Bağlantı durumu">
+  <section class="link" id="link" data-s="wait" data-ta="aria-label=linkLabel">
     <div class="node"><b id="nodeL"></b><span id="nodeLt"></span></div>
     <div class="track" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="node"><b id="nodeR"></b><span id="nodeRt"></span></div>
@@ -212,45 +229,45 @@ body.has-mini .toasts{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 7
     <!-- BİLGİSAYAR -->
     <div class="host hidden" id="hostView">
       <aside class="pair" id="pair">
-        <h2 id="pairTitle">Telefonunu bağla</h2>
-        <p class="lead" id="pairLead">Üç adımda hazır. Dosyaların internete çıkmaz, doğrudan telefona gider.</p>
+        <h2 id="pairTitle"></h2>
+        <p class="lead" id="pairLead" data-t="pairLead"></p>
         <div id="pairSteps">
           <ol>
-            <li><span>Telefon ve bilgisayar aynı Wi-Fi’da olsun.</span></li>
-            <li><span>Telefonun kamerasını QR koda tut.</span></li>
-            <li><span>Uyarı çıkarsa <b>Gelişmiş</b>’e, sonra <b>Devam et</b>’e dokun.</span></li>
+            <li><span data-t="step1"></span></li>
+            <li><span data-t="step2"></span></li>
+            <li><span data-th="step3_h"></span></li>
           </ol>
         </div>
-        <div class="pair-ok hidden" id="pairOk"><span class="dot"></span><div><b id="devCount"></b><span>Dosya aktarmaya hazır.</span></div></div>
-        <div class="qrwrap" id="qrwrap"><img id="qr" alt="Telefonla okutulacak QR kod" width="260" height="260"></div>
+        <div class="pair-ok hidden" id="pairOk"><span class="dot"></span><div><b id="devCount"></b><span data-t="pairReady"></span></div></div>
+        <div class="qrwrap" id="qrwrap"><img id="qr" data-ta="alt=qrAlt" width="260" height="260"></div>
         <div class="pair-act hidden" id="pairAct">
-          <button class="btn alt sm" id="showQr" type="button">Başka cihaz bağla</button>
-          <button class="btn alt sm" id="revoke" type="button">Bağlantıları kes</button>
+          <button class="btn alt sm" id="showQr" type="button"></button>
+          <button class="btn alt sm" id="revoke" type="button" data-t="revoke"></button>
         </div>
         <details>
-          <summary>Telefon bağlanamıyor mu?</summary>
-          <p>Önce ikisinin aynı Wi-Fi’da olduğundan emin ol. Windows güvenlik duvarı sorduğunda <b>Özel ağlar</b> için izin ver. Hâlâ olmuyorsa başka bir ağ adresi dene:</p>
-          <select id="ipSel" aria-label="Ağ adresi"></select>
-          <p style="margin-top:12px">QR 15 dakika geçerli ve tek kullanımlık. Eski bir QR çalışmazsa <button class="btn alt sm" id="newQr" type="button" style="min-height:32px;padding:0 10px">yeni QR üret</button></p>
+          <summary data-t="troubleSummary"></summary>
+          <p data-th="troubleText_h"></p>
+          <select id="ipSel" data-ta="aria-label=netAddress"></select>
+          <p style="margin-top:12px"><span data-t="newQrNote"></span> <button class="btn alt sm" id="newQr" type="button" style="min-height:32px;padding:0 10px" data-t="newQr"></button></p>
         </details>
       </aside>
 
       <div>
-        <section class="xfer hidden" id="trSecH"><div class="sec-h"><h2>Aktarımlar</h2><button class="btn alt sm" data-clear type="button">Bitenleri temizle</button></div><div id="trListH"></div></section>
+        <section class="xfer hidden" id="trSecH"><div class="sec-h"><h2 data-t="xferTitle"></h2><button class="btn alt sm" data-clear type="button" data-t="clearDone"></button></div><div id="trListH"></div></section>
 
         <section class="sec">
-          <div class="sec-h"><div><h2>Telefona gönder</h2><p class="lead">Dosyalar orijinal kalitede gider. Telefonda “Al” sekmesinde görünür.</p></div><button class="btn alt sm hidden" id="clearSend" type="button"><span class="ic" data-i="trash"></span><span class="lbl">Hepsini sil</span></button></div>
+          <div class="sec-h"><div><h2 data-t="sendTitle"></h2><p class="lead" data-t="sendLead"></p></div><button class="btn alt sm hidden" id="clearSend" type="button"><span class="ic" data-i="trash"></span><span class="lbl" data-t="deleteAll"></span></button></div>
           <div class="drop" id="dropHost" role="button" tabindex="0">
             <span class="ic" data-i="upload"></span>
-            <strong>Dosyaları buraya sürükle</strong>
-            <span class="s">ya da panodan yapıştır (Ctrl+V)</span>
-            <span class="btn sm" style="margin-top:4px">Dosya seç</span>
+            <strong data-t="dropTitle"></strong>
+            <span class="s" data-t="dropSub"></span>
+            <span class="btn sm" style="margin-top:4px" data-t="pickFiles"></span>
           </div>
           <ul class="files" id="sendHost" style="margin-top:8px"></ul>
         </section>
 
         <section class="sec">
-          <div class="sec-h"><div><h2>Telefondan gelenler</h2><p class="lead" id="recvDir"></p></div><div class="hbtns"><button class="btn alt sm" id="openRecv" type="button"><span class="ic" data-i="folder"></span>Klasörü aç</button><button class="btn alt sm hidden" id="clearRecv" type="button"><span class="ic" data-i="trash"></span><span class="lbl">Hepsini sil</span></button></div></div>
+          <div class="sec-h"><div><h2 data-t="recvTitle"></h2><p class="lead" id="recvDir"></p></div><div class="hbtns"><button class="btn alt sm" id="openRecv" type="button"><span class="ic" data-i="folder"></span><span data-t="openFolder"></span></button><button class="btn alt sm hidden" id="clearRecv" type="button"><span class="ic" data-i="trash"></span><span class="lbl" data-t="deleteAll"></span></button></div></div>
           <ul class="files" id="recvHost"></ul>
         </section>
       </div>
@@ -261,18 +278,18 @@ body.has-mini .toasts{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 7
       <div id="paneSend">
         <section class="sec">
           <div class="hero-pick">
-            <button class="btn big block" id="pick" type="button"><span class="ic" data-i="upload"></span>Dosya, foto veya video seç</button>
-            <p class="s">Sıkıştırılmadan, orijinal kalitede bilgisayara gider.</p>
+            <button class="btn big block" id="pick" type="button"><span class="ic" data-i="upload"></span><span data-t="devPick"></span></button>
+            <p class="s" data-t="devPickNote"></p>
           </div>
-          <div class="tipbox hidden" id="iosTip" style="margin-top:16px"><b>iPhone’da orijinal kalite:</b> Fotoğraf seçici bazen HEIC’i JPEG’e çevirir. Bunu önlemek için <i>Ayarlar › Fotoğraflar › Mac’e veya PC’ye aktar › Orijinalleri koru</i> seçili olsun. “Dosyalar” uygulamasından seçilenler olduğu gibi gider.</div>
+          <div class="tipbox hidden" id="iosTip" style="margin-top:16px" data-th="iosTip_h"></div>
         </section>
-        <section class="sec hidden" id="trSecD"><div class="sec-h"><h2>Gönderilenler</h2><button class="btn alt sm" data-clear type="button">Temizle</button></div><div id="trListD"></div></section>
+        <section class="sec hidden" id="trSecD"><div class="sec-h"><h2 data-t="devSentTitle"></h2><button class="btn alt sm" data-clear type="button" data-t="clear"></button></div><div id="trListD"></div></section>
       </div>
       <div id="paneRecv" class="hidden">
         <section class="sec">
-          <div class="sec-h"><div><h2>Bilgisayardan gelenler</h2><p class="lead">Bilgisayardaki Aktar ekranına dosya bırakınca burada görünür.</p></div></div>
-          <div class="tipbox hidden" id="shareTip"><b>Kaydet</b> fotoğraf ve videoları galerine ekler. <b>İndir</b> dosyayı olduğu gibi indirir.</div>
-          <button class="btn alt block hidden" id="dlAll" type="button" style="margin-bottom:6px"><span class="ic" data-i="download"></span><span id="dlAllTxt">Tümünü indir</span></button>
+          <div class="sec-h"><div><h2 data-t="devRecvTitle"></h2><p class="lead" data-t="devRecvLead"></p></div></div>
+          <div class="tipbox hidden" id="shareTip" data-th="shareTip_h"></div>
+          <button class="btn alt block hidden" id="dlAll" type="button" style="margin-bottom:6px"><span class="ic" data-i="download"></span><span id="dlAllTxt"></span></button>
           <ul class="files" id="sendDev"></ul>
         </section>
       </div>
@@ -280,9 +297,9 @@ body.has-mini .toasts{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 7
   </main>
 </div>
 
-<nav class="tabs hidden" id="tabs" role="tablist" aria-label="Bölümler">
-  <button class="tab" role="tab" id="tabSend" aria-selected="true" type="button"><span class="ic" data-i="upload"></span>Gönder</button>
-  <button class="tab" role="tab" id="tabRecv" aria-selected="false" type="button"><span class="ic" data-i="download"></span>Al<span class="badge hidden" id="recvBadge"></span></button>
+<nav class="tabs hidden" id="tabs" role="tablist" data-ta="aria-label=sections">
+  <button class="tab" role="tab" id="tabSend" aria-selected="true" type="button"><span class="ic" data-i="upload"></span><span data-t="tabSend"></span></button>
+  <button class="tab" role="tab" id="tabRecv" aria-selected="false" type="button"><span class="ic" data-i="download"></span><span data-t="tabRecv"></span><span class="badge hidden" id="recvBadge"></span></button>
 </nav>
 <button class="mini hidden" id="mini" type="button"><span id="miniTxt"></span><div class="bar"><i id="miniBar"></i></div></button>
 <div class="toasts" id="toasts" aria-live="polite"></div>
@@ -307,15 +324,62 @@ const ICON = {
   check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
   x: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
   retry: '<path d="M4.5 12a7.5 7.5 0 1 0 2.6-5.7M4.5 4.5v4h4"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9S14.6 18.3 12 21c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3z"/>',
   inbox: '<path d="M3.5 13.5 6 5.5h12l2.5 8M3.5 13.5V18a1.5 1.5 0 0 0 1.5 1.5h14a1.5 1.5 0 0 0 1.5-1.5v-4.5M3.5 13.5H8l1 2h6l1-2h4.5"/>'
 };
 function icon(n) { const s = el('span', 'ic'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = '<svg viewBox="0 0 24 24">' + ICON[n] + '</svg>'; return s; }
 function hydrateIcons(root = document) { $$('[data-i]', root).forEach(n => { if (!n.firstChild) { n.innerHTML = '<svg viewBox="0 0 24 24">' + ICON[n.dataset.i] + '</svg>'; n.setAttribute('aria-hidden', 'true'); } }); }
 
+/* ---------- diller ---------- */
+// Sıra: Türkçe ve Türk dilleri, İspanyolca, sonra diğerleri. Yeni dil = web/i18n/<kod>.json + buraya bir satır.
+const LANGS = [['tr', 'Türkçe'], ['az', 'Azərbaycanca'], ['kk', 'Қазақша'], ['uz', 'Oʻzbekcha'], ['tk', 'Türkmençe'], ['ky', 'Кыргызча'], null,
+  ['es', 'Español'], null,
+  ['en', 'English'], ['de', 'Deutsch'], ['fr', 'Français'], ['it', 'Italiano'], ['ru', 'Русский'], ['uk', 'Українська'], ['pl', 'Polski'], ['et', 'Eesti'], ['ja', '日本語'], ['zh', '简体中文']];
+const CODES = LANGS.filter(Boolean).map(l => l[0]);
+const LOCALES = { zh: 'zh-CN' };
+let lang = 'en', LOCALE = 'en', DICT = {}, BASE = {};
+const t = (k, v) => { const s = DICT[k] ?? BASE[k] ?? k; return v ? s.replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m) : s; };
+async function loadDict(code) { const r = await fetch('/i18n/' + code + '.json'); if (!r.ok) throw new Error('dil dosyası yok'); return r.json(); }
+function pickLang() {
+  let saved = ''; try { saved = localStorage.getItem('aktar_lang') || ''; } catch (_) {}
+  if (CODES.includes(saved)) return saved;
+  for (const x of navigator.languages || [navigator.language]) { const c = (x || '').slice(0, 2).toLowerCase(); if (CODES.includes(c)) return c; }
+  return 'en';
+}
+function applyStatic() {
+  $$('[data-t]').forEach(n => { n.textContent = t(n.dataset.t); });
+  $$('[data-th]').forEach(n => { n.innerHTML = t(n.dataset.th); });
+  $$('[data-ta]').forEach(n => n.dataset.ta.split(';').forEach(p => { const [a, k] = p.split('='); n.setAttribute(a, t(k)); }));
+}
+async function setLang(code, persist) {
+  try { DICT = code === 'en' ? BASE : await loadDict(code); } catch (_) { DICT = BASE; code = 'en'; }
+  lang = code; LOCALE = LOCALES[code] || code; document.documentElement.lang = code;
+  if (persist) { try { localStorage.setItem('aktar_lang', code); } catch (_) {} }
+  applyStatic(); buildLangMenu(); $('#langCode').textContent = code.toUpperCase();
+  if (typeof rerender === 'function') rerender();
+}
+function buildLangMenu() {
+  const m = $('#langMenu'); m.innerHTML = '';
+  LANGS.forEach(l => {
+    if (!l) { m.appendChild(el('div', 'sep')); return; }
+    const b = el('button', '', l[1]); b.type = 'button'; b.lang = l[0]; b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', String(l[0] === lang));
+    b.onclick = () => { closeLang(); setLang(l[0], true); };
+    m.appendChild(b);
+  });
+}
+function openLang() { $('#langMenu').classList.remove('hidden'); $('#langBtn').setAttribute('aria-expanded', 'true'); const c = $('#langMenu [aria-checked=true]'); if (c) c.focus(); }
+function closeLang() { $('#langMenu').classList.add('hidden'); $('#langBtn').setAttribute('aria-expanded', 'false'); }
+
 /* ---------- yardımcılar ---------- */
-const fmtSize = n => { const u = ['B', 'KB', 'MB', 'GB', 'TB']; let i = 0; while (n >= 1024 && i < 4) { n /= 1024; i++; } return (i ? n.toFixed(n < 10 ? 1 : 0) : n) + ' ' + u[i]; };
-const ago = ts => { const d = Date.now() / 1000 - ts; if (d < 45) return 'az önce'; if (d < 3600) return Math.round(d / 60) + ' dk önce'; if (d < 86400) return Math.round(d / 3600) + ' sa önce'; return new Date(ts * 1000).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }); };
-const fmtEta = s => !isFinite(s) || s < 0 ? '' : s < 60 ? Math.ceil(s) + ' sn' : s < 3600 ? Math.ceil(s / 60) + ' dk' : Math.floor(s / 3600) + ' sa ' + Math.ceil((s % 3600) / 60) + ' dk';
+const nf = (x, d) => new Intl.NumberFormat(LOCALE, { maximumFractionDigits: d }).format(x);
+const pctS = p => new Intl.NumberFormat(LOCALE, { style: 'percent', maximumFractionDigits: 0 }).format(Math.floor(p) / 100);
+const fmtSize = n => { const u = ['B', 'KB', 'MB', 'GB', 'TB']; let i = 0; while (n >= 1024 && i < 4) { n /= 1024; i++; } return nf(n, i ? (n < 10 ? 1 : 0) : 0) + ' ' + u[i]; };
+const ago = ts => {
+  const d = Date.now() / 1000 - ts, rtf = new Intl.RelativeTimeFormat(LOCALE, { numeric: 'auto' });
+  if (d < 45) return rtf.format(0, 'second'); if (d < 3600) return rtf.format(-Math.round(d / 60), 'minute'); if (d < 86400) return rtf.format(-Math.round(d / 3600), 'hour');
+  return new Date(ts * 1000).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' });
+};
+const fmtEta = s => !isFinite(s) || s < 0 ? '' : s < 60 ? t('etaS', { n: Math.ceil(s) }) : s < 3600 ? t('etaM', { n: Math.ceil(s / 60) }) : t('etaH', { h: Math.floor(s / 3600), m: Math.ceil((s % 3600) / 60) });
 const EXT = {
   image: 'jpg jpeg png gif webp heic heif avif bmp svg dng raw tiff', video: 'mp4 mov mkv avi webm m4v 3gp mpg wmv',
   audio: 'mp3 m4a wav flac aac ogg opus amr', doc: 'pdf doc docx xls xlsx ppt pptx txt md csv rtf odt apk', zip: 'zip rar 7z tar gz'
@@ -323,7 +387,7 @@ const EXT = {
 const extOf = n => { const i = n.lastIndexOf('.'); return i > 0 ? n.slice(i + 1).toLowerCase() : ''; };
 const kindOf = n => { const e = extOf(n); for (const k in EXT) if (EXT[k].split(' ').includes(e)) return k; return 'other'; };
 const MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', heic: 'image/heic', heif: 'image/heif', mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', m4v: 'video/x-m4v' };
-function tile(name) { const t = el('div', 'tile', (extOf(name) || 'dosya').slice(0, 4).toUpperCase()); t.dataset.k = kindOf(name); return t; }
+function tile(name) { const t = el('div', 'tile', (extOf(name) || t('fileTile')).slice(0, 4).toUpperCase()); t.dataset.k = kindOf(name); return t; }
 
 let toastTimer;
 function toast(msg, kind) {
@@ -341,7 +405,7 @@ const items = []; let running = false, wake = null, itemSeq = 0;
 
 async function api(path, opt) {
   const r = await fetch(path, opt);
-  if (r.status === 401) { location.reload(); throw new Error('yetkisiz'); }
+  if (r.status === 401) { location.reload(); throw new Error('unauthorized'); }
   return r;
 }
 
@@ -359,31 +423,31 @@ function renderLink() {
   const online = fails < 2;
   const connected = host ? (st.devices > 0) : online;
   let state = 'wait', txt;
-  if (!online) { state = 'wait'; txt = 'Bağlantı koptu. Wi-Fi’ı kontrol et.'; }
+  if (!online) { state = 'wait'; txt = t('linkOffline'); }
   else if (s.n) {
     state = 'busy';
     const eta = fmtEta(s.eta);
-    txt = incoming ? '<b>Telefondan ' + s.n + ' dosya geliyor</b> · ' + fmtSize(s.bytes) + ' alındı'
-      : '<b>' + s.n + ' dosya</b> · %' + Math.floor(s.pct) + (s.speed ? ' · ' + fmtSize(s.speed) + '/sn' : '') + (eta ? ' · ' + eta + ' kaldı' : '');
-  } else if (connected) { state = 'ok'; txt = host ? '<b>Telefon bağlı.</b> Dosya bırak ya da telefondan gönder.' : '<b>Bilgisayara bağlısın.</b> Göndermeye hazır.'; }
-  else txt = 'Telefon bekleniyor. QR kodu okut.';
+    txt = incoming ? t('linkIncoming_h', { n: s.n, size: fmtSize(s.bytes) })
+      : t('linkBusy_h', { n: s.n, pct: pctS(s.pct) }) + (s.speed ? ' · ' + t('perSec', { size: fmtSize(s.speed) }) : '') + (eta ? ' · ' + t('etaLeft', { eta }) : '');
+  } else if (connected) { state = 'ok'; txt = host ? t('linkHostOk_h') : t('linkDevOk_h'); }
+  else txt = t('linkWait');
   L.dataset.s = state;
   L.classList.toggle('rev', (s.n > 0 && !host) || incoming);
   $('#linkTxt').innerHTML = txt;
-  document.title = s.n && !incoming ? '%' + Math.floor(s.pct) + ' · Aktar' : 'Aktar';
+  document.title = s.n && !incoming ? pctS(s.pct) + ' · Aktar' : 'Aktar';
   const pill = $('#pill'); pill.className = 'pill' + (!online ? ' bad' : connected ? ' ok' : '');
-  $('#pillTxt').textContent = !online ? 'Bağlantı yok' : host ? (st.devices ? st.devices + ' cihaz bağlı' : 'Bekleniyor') : 'Bağlandı';
+  $('#pillTxt').textContent = !online ? t('pillOffline') : host ? (st.devices ? t('pillDevices', { n: st.devices }) : t('pillWaiting')) : t('pillConnected');
   $('#offline').classList.toggle('hidden', online);
   // mini çubuk (telefonda "Al" sekmesindeyken)
   const showMini = role === 'device' && tab === 'recv' && s.n > 0 && !incoming;
   $('#mini').classList.toggle('hidden', !showMini); document.body.classList.toggle('has-mini', showMini);
-  if (showMini) { $('#miniTxt').textContent = s.n + ' dosya gönderiliyor · %' + Math.floor(s.pct); $('#miniBar').style.width = s.pct + '%'; }
+  if (showMini) { $('#miniTxt').textContent = t('miniSending', { pct: pctS(s.pct) }); $('#miniBar').style.width = s.pct + '%'; }
 }
 function setupNodes() {
   const host = role === 'host';
   const put = (b, t, name, label) => { b.innerHTML = ''; b.appendChild(icon(name)); t.textContent = label; };
-  put($('#nodeL'), $('#nodeLt'), 'laptop', host ? 'Bu bilgisayar' : 'Bilgisayar');
-  put($('#nodeR'), $('#nodeRt'), 'phone', host ? 'Telefon' : 'Bu telefon');
+  put($('#nodeL'), $('#nodeLt'), 'laptop', host ? t('nodeThisPc') : t('nodePc'));
+  put($('#nodeR'), $('#nodeRt'), 'phone', host ? t('nodePhone') : t('nodeThisPhone'));
 }
 
 /* ---------- durum sorgusu ---------- */
@@ -407,17 +471,18 @@ function renderHost() {
   if (sel.dataset.k !== st.ips.join()) { sel.dataset.k = st.ips.join(); sel.innerHTML = ''; st.ips.forEach(ip => { const o = el('option', '', ip); o.value = ip; sel.appendChild(o); }); }
   sel.value = st.ip;
   const n = st.devices, connected = n > 0;
-  if (n > lastDevices && lastDevices >= 0 && !firstLoad) { toast('Telefon bağlandı'); vib(30); qrForced = false; }
+  if (n > lastDevices && lastDevices >= 0 && !firstLoad) { toast(t('tPhoneConnected')); vib(30); qrForced = false; }
   lastDevices = n;
   const showQr = !connected || qrForced;
   $('#qrwrap').classList.toggle('hidden', !showQr);
   $('#pairSteps').classList.toggle('hidden', connected);
   $('#pairOk').classList.toggle('hidden', !connected);
   $('#pairAct').classList.toggle('hidden', !connected);
-  $('#showQr').textContent = showQr && connected ? 'QR’ı gizle' : 'Başka cihaz bağla';
-  $('#pairTitle').textContent = connected ? 'Telefon bağlı' : 'Telefonunu bağla';
+  $('#showQr').textContent = showQr && connected ? t('hideQr') : t('showQr');
+  $('#pairTitle').textContent = connected ? t('pairTitleOk') : t('pairTitle');
+  if (!$('#revoke').dataset.armed) $('#revoke').textContent = t('revoke');
   $('#pairLead').classList.toggle('hidden', connected);
-  $('#devCount').textContent = n + (n > 1 ? ' cihaz bağlı' : ' cihaz bağlı');
+  $('#devCount').textContent = t('pillDevices', { n });
   $('#recvDir').textContent = st.recvDir;
 }
 
@@ -426,9 +491,9 @@ function armedDelete(btn, onGo) {
   let armed = false, timer;
   btn.onclick = () => {
     if (!armed) {
-      armed = true; btn.classList.add('armed'); btn.setAttribute('aria-label', 'Silmeyi onayla');
-      const t = el('span', 'armed-txt', 'Silinsin mi?'); btn.before(t);
-      timer = setTimeout(() => { armed = false; btn.classList.remove('armed'); t.remove(); }, 3500);
+      armed = true; btn.classList.add('armed'); btn.setAttribute('aria-label', t('deleteConfirmAria'));
+      const lab = el('span', 'armed-txt', t('deleteSure')); btn.before(lab);
+      timer = setTimeout(() => { armed = false; btn.classList.remove('armed'); lab.remove(); }, 3500);
     } else { clearTimeout(timer); onGo(); }
   };
 }
@@ -439,13 +504,13 @@ function listRow(f, d, mode) {
   const url = '/dl?d=' + d + '&name=' + encodeURIComponent(f.name);
   if (mode === 'device') {
     if (canShare(f)) {
-      const b = el('button', 'btn alt sm'); b.type = 'button'; b.append(icon('share'), document.createTextNode('Kaydet'));
-      b.title = 'Galeriye kaydet veya paylaş'; b.onclick = () => shareFile(f, url, b); acts.appendChild(b);
+      const b = el('button', 'btn alt sm'); b.type = 'button'; b.append(icon('share'), document.createTextNode(t('save')));
+      b.title = t('saveTitle'); b.onclick = () => shareFile(f, url, b); acts.appendChild(b);
     }
-    const a = el('a', 'btn sm'); a.href = url; a.setAttribute('download', f.name); a.append(icon('download'), document.createTextNode('İndir')); acts.appendChild(a);
+    const a = el('a', 'btn sm'); a.href = url; a.setAttribute('download', f.name); a.append(icon('download'), document.createTextNode(t('download'))); acts.appendChild(a);
   } else if (mode === 'hostSend' || mode === 'hostRecv') {
-    const b = el('button', 'icbtn danger'); b.type = 'button'; b.setAttribute('aria-label', f.name + ' dosyasını bilgisayardan sil'); b.title = 'Bilgisayardan siler'; b.appendChild(icon('trash'));
-    armedDelete(b, async () => { await api('/api/delete?d=' + d + '&name=' + encodeURIComponent(f.name), { method: 'DELETE' }); filesKey = ''; loadFiles(); toast('Silindi'); });
+    const b = el('button', 'icbtn danger'); b.type = 'button'; b.setAttribute('aria-label', t('deleteAria', { name: f.name })); b.title = t('deleteTitle'); b.appendChild(icon('trash'));
+    armedDelete(b, async () => { await api('/api/delete?d=' + d + '&name=' + encodeURIComponent(f.name), { method: 'DELETE' }); filesKey = ''; loadFiles(); toast(t('tDeleted')); });
     acts.appendChild(b);
   }
   li.append(tile(f.name), fn, acts); return li;
@@ -460,18 +525,18 @@ function renderList(ul, arr, d, mode, emptyTitle, emptyText) {
 }
 function renderLists() {
   if (role === 'host') {
-    renderList($('#sendHost'), files.send, 'send', 'hostSend', 'Telefona gidecek dosya yok', 'Yukarıdaki alana dosya bırakınca telefonda görünür.');
-    renderList($('#recvHost'), files.recv, 'recv', 'hostRecv', 'Henüz bir şey gelmedi', 'Telefondan gönderilen dosyalar burada listelenir.');
+    renderList($('#sendHost'), files.send, 'send', 'hostSend', t('emptySendT'), t('emptySendS'));
+    renderList($('#recvHost'), files.recv, 'recv', 'hostRecv', t('emptyRecvT'), t('emptyRecvS'));
     for (const [id, arr] of [['#clearSend', files.send], ['#clearRecv', files.recv]]) {
       const b = $(id); b.classList.toggle('hidden', !arr.length);
-      if (!b.dataset.armed) b.querySelector('.lbl').textContent = 'Hepsini sil';
+      if (!b.dataset.armed) b.querySelector('.lbl').textContent = t('deleteAll');
     }
   } else if (role === 'device') {
-    renderList($('#sendDev'), files.send, 'send', 'device', 'Bilgisayardan dosya gelmedi', 'Bilgisayardaki Aktar ekranına dosya sürükle, burada belirir.');
+    renderList($('#sendDev'), files.send, 'send', 'device', t('emptyDevT'), t('emptyDevS'));
     const n = files.send.length, b = $('#recvBadge');
     b.textContent = n; b.classList.toggle('hidden', !n || tab === 'recv');
     $('#dlAll').classList.toggle('hidden', n < 2);
-    $('#dlAllTxt').textContent = 'Tümünü indir (' + n + ')';
+    $('#dlAllTxt').textContent = t('downloadAll', { n });
     $('#shareTip').classList.toggle('hidden', !files.send.some(canShare));
   }
 }
@@ -489,7 +554,7 @@ async function loadFiles(force) {
   if (role === 'host') (data.send || []).forEach(f => seen.add('send' + f.name + f.mod));
   newOnes.forEach(f => { fresh.set(d + f.name + f.mod, 1); setTimeout(() => fresh.delete(d + f.name + f.mod), 4000); });
   if (newOnes.length) {
-    toast(role === 'host' ? (newOnes.length === 1 ? 'Telefondan bir dosya geldi' : 'Telefondan ' + newOnes.length + ' dosya geldi') : (newOnes.length === 1 ? 'Bilgisayardan bir dosya geldi' : 'Bilgisayardan ' + newOnes.length + ' dosya geldi'));
+    toast(t(role === 'host' ? 'tNewFromPhone' : 'tNewFromPc', { n: newOnes.length }));
     vib(40);
   }
   files = { send: data.send || [], recv: data.recv || [] };
@@ -504,17 +569,17 @@ function canShare(f) {
   const k = kindOf(f.name); return (k === 'image' || k === 'video') && f.size <= 150 * 1024 * 1024;
 }
 async function shareFile(f, url, btn) {
-  btn.disabled = true; const old = btn.lastChild.textContent; btn.lastChild.textContent = 'Hazırlanıyor…';
+  btn.disabled = true; const old = btn.lastChild.textContent; btn.lastChild.textContent = t('preparing');
   try {
     const blob = await (await fetch(url)).blob();
     const file = new File([blob], f.name, { type: MIME[extOf(f.name)] || 'application/octet-stream' });
     if (navigator.canShare({ files: [file] })) await navigator.share({ files: [file] });
-    else toast('Bu dosya türü paylaşılamıyor. İndir’i dene.', 'err');
-  } catch (e) { if (e.name !== 'AbortError') toast('Paylaşılamadı. İndir’i dene.', 'err'); }
+    else toast(t('tShareUnsupported'), 'err');
+  } catch (e) { if (e.name !== 'AbortError') toast(t('tShareFail'), 'err'); }
   finally { btn.disabled = false; btn.lastChild.textContent = old; }
 }
 async function downloadAll() {
-  const list = files.send.slice(); toast(list.length + ' dosya indiriliyor…');
+  const list = files.send.slice(); toast(t('tDownloading', { n: list.length }));
   for (const f of list) {
     const a = document.createElement('a'); a.href = '/dl?d=send&name=' + encodeURIComponent(f.name); a.setAttribute('download', f.name);
     document.body.appendChild(a); a.click(); a.remove(); await sleep(900);
@@ -534,13 +599,13 @@ function trRow(it) {
 function paintItem(it) {
   const { box, fill, meta, side } = it.dom; box.dataset.st = it.st; side.innerHTML = '';
   fill.style.width = (it.size ? Math.min(100, it.sent / it.size * 100) : (it.st === 'done' ? 100 : 0)) + '%';
-  const cancel = () => { const b = el('button', 'icbtn'); b.type = 'button'; b.setAttribute('aria-label', 'İptal et'); b.appendChild(icon('x')); b.onclick = () => cancelItem(it); side.appendChild(b); };
-  if (it.st === 'queued') { meta.textContent = fmtSize(it.size) + ' · sırada'; cancel(); }
-  else if (it.st === 'active') { meta.textContent = fmtSize(it.sent) + ' / ' + fmtSize(it.size) + (it.speed ? ' · ' + fmtSize(it.speed) + '/sn' : ''); cancel(); }
-  else if (it.st === 'done') { fill.style.width = '100%'; meta.textContent = fmtSize(it.size) + ' · gönderildi' + (it.saved && it.saved !== it.name ? ' (' + it.saved + ')' : ''); const m = el('div', 'okmark'); m.appendChild(icon('check')); side.appendChild(m); }
+  const cancel = () => { const b = el('button', 'icbtn'); b.type = 'button'; b.setAttribute('aria-label', t('cancelAria')); b.appendChild(icon('x')); b.onclick = () => cancelItem(it); side.appendChild(b); };
+  if (it.st === 'queued') { meta.textContent = fmtSize(it.size) + ' · ' + t('stQueued'); cancel(); }
+  else if (it.st === 'active') { meta.textContent = fmtSize(it.sent) + ' / ' + fmtSize(it.size) + (it.speed ? ' · ' + t('perSec', { size: fmtSize(it.speed) }) : ''); cancel(); }
+  else if (it.st === 'done') { fill.style.width = '100%'; meta.textContent = fmtSize(it.size) + ' · ' + t('stDone') + (it.saved && it.saved !== it.name ? ' (' + t('savedAs', { name: it.saved }) + ')' : ''); const m = el('div', 'okmark'); m.appendChild(icon('check')); side.appendChild(m); }
   else if (it.st === 'error') {
-    meta.textContent = it.err || 'Gönderilemedi';
-    const b = el('button', 'icbtn'); b.type = 'button'; b.setAttribute('aria-label', 'Tekrar dene'); b.appendChild(icon('retry')); b.onclick = () => retryItem(it); side.appendChild(b);
+    meta.textContent = t(it.errKey || 'stError');
+    const b = el('button', 'icbtn'); b.type = 'button'; b.setAttribute('aria-label', t('retryAria')); b.appendChild(icon('retry')); b.onclick = () => retryItem(it); side.appendChild(b);
   }
 }
 function mounts() { return role === 'host' ? [$('#trListH'), $('#trSecH')] : [$('#trListD'), $('#trSecD')]; }
@@ -590,8 +655,8 @@ function sendChunk(it, off, blob, final, onProg) {
       if (x.status === 409) { try { err.size = JSON.parse(x.responseText).size; } catch (_) {} }
       reject(err);
     };
-    x.onerror = () => reject(new Error('ağ hatası'));
-    x.onabort = () => reject(new Error('iptal'));
+    x.onerror = () => reject(new Error('network'));
+    x.onabort = () => reject(new Error('abort'));
     x.send(blob);
   });
 }
@@ -611,7 +676,7 @@ async function uploadItem(it) {
       off = end; bad = 0; tick(off);
     } catch (e) {
       if (it.cancelled) return;
-      if (++bad > 8) { it.st = 'error'; it.err = 'Bağlantı koptu. Tekrar dene.'; paintItem(it); return; }
+      if (++bad > 8) { it.st = 'error'; it.errKey = 'errLost'; paintItem(it); return; }
       await sleep(Math.min(1000 * bad, 5000));
       if (e.size !== undefined) { off = e.size; continue; }
       try {
@@ -634,8 +699,8 @@ async function run() {
   }
   running = false; try { wake && wake.release(); } catch (_) {}
   renderLink();
-  if (ok) { toast(ok === 1 ? 'Gönderildi' : ok + ' dosya gönderildi'); vib([30, 40, 30]); }
-  if (bad) toast(bad + ' dosya gönderilemedi', 'err');
+  if (ok) { toast(ok === 1 ? t('tSent') : t('tSentN', { n: ok })); vib([30, 40, 30]); }
+  if (bad) toast(t('tFailedN', { n: bad }), 'err');
 }
 
 /* ---------- sekmeler ---------- */
@@ -658,22 +723,22 @@ dz.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault
 
 let dragDepth = 0;
 const veil = $('#veil');
-window.addEventListener('dragenter', e => { if (!e.dataTransfer || ![...e.dataTransfer.types].includes('Files')) return; e.preventDefault(); dragDepth++; $('#veilTxt').innerHTML = (role === 'host' ? 'Bırak, telefona gitsin' : 'Bırak, bilgisayara gitsin') + '<small>Orijinal kalitede gönderilir</small>'; veil.classList.remove('hidden'); });
+window.addEventListener('dragenter', e => { if (!e.dataTransfer || ![...e.dataTransfer.types].includes('Files')) return; e.preventDefault(); dragDepth++; const vt = $('#veilTxt'); vt.textContent = t(role === 'host' ? 'veilPhone' : 'veilPc'); vt.appendChild(el('small', '', t('veilSub'))); veil.classList.remove('hidden'); });
 window.addEventListener('dragleave', () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) veil.classList.add('hidden'); });
 window.addEventListener('dragover', e => e.preventDefault());
 window.addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; veil.classList.add('hidden'); if (e.dataTransfer && e.dataTransfer.files.length) enqueue(e.dataTransfer.files); });
 window.addEventListener('paste', e => { const f = [...(e.clipboardData ? e.clipboardData.files : [])]; if (f.length) { e.preventDefault(); enqueue(f); } });
 
-$('#newQr').onclick = async () => { await api('/api/pair/new', { method: 'POST' }); toast('Yeni QR hazır'); refreshState(); };
+$('#newQr').onclick = async () => { await api('/api/pair/new', { method: 'POST' }); toast(t('tNewQr')); refreshState(); };
 $('#ipSel').onchange = async e => { await api('/api/pair/new?ip=' + encodeURIComponent(e.target.value), { method: 'POST' }); refreshState(); };
 $('#showQr').onclick = () => { qrForced = !qrForced; renderHost(); };
 $('#openRecv').onclick = () => api('/api/open?d=recv', { method: 'POST' });
 (function () {
   const b = $('#revoke'); let armed = false, timer;
   b.onclick = async () => {
-    if (!armed) { armed = true; b.textContent = 'Emin misin? Tekrar dokun'; timer = setTimeout(() => { armed = false; b.textContent = 'Bağlantıları kes'; }, 3500); return; }
-    clearTimeout(timer); armed = false; b.textContent = 'Bağlantıları kes';
-    await api('/api/revoke', { method: 'POST' }); qrForced = false; toast('Tüm bağlantılar kesildi'); refreshState();
+    if (!armed) { armed = true; b.dataset.armed = '1'; b.textContent = t('revokeConfirm'); timer = setTimeout(() => { armed = false; delete b.dataset.armed; b.textContent = t('revoke'); }, 3500); return; }
+    clearTimeout(timer); armed = false; delete b.dataset.armed; b.textContent = t('revoke');
+    await api('/api/revoke', { method: 'POST' }); qrForced = false; toast(t('tRevoked')); refreshState();
   };
 })();
 function bulkDelete(btnSel, d, getList) {
@@ -681,14 +746,14 @@ function bulkDelete(btnSel, d, getList) {
   b.onclick = async () => {
     const list = getList();
     if (!b.dataset.armed) {
-      b.dataset.armed = '1'; b.classList.add('warn'); b.querySelector('.lbl').textContent = list.length + ' dosya bilgisayardan silinsin mi? Tekrar dokun';
-      timer = setTimeout(() => { delete b.dataset.armed; b.classList.remove('warn'); b.querySelector('.lbl').textContent = 'Hepsini sil'; }, 4000);
+      b.dataset.armed = '1'; b.classList.add('warn'); b.querySelector('.lbl').textContent = t('bulkSure', { n: list.length });
+      timer = setTimeout(() => { delete b.dataset.armed; b.classList.remove('warn'); b.querySelector('.lbl').textContent = t('deleteAll'); }, 4000);
       return;
     }
-    clearTimeout(timer); delete b.dataset.armed; b.classList.remove('warn'); b.querySelector('.lbl').textContent = 'Siliniyor…'; b.disabled = true;
+    clearTimeout(timer); delete b.dataset.armed; b.classList.remove('warn'); b.querySelector('.lbl').textContent = t('deleting'); b.disabled = true;
     let n = 0;
     for (const f of list) { try { await api('/api/delete?d=' + d + '&name=' + encodeURIComponent(f.name), { method: 'DELETE' }); n++; } catch (_) {} }
-    b.disabled = false; filesKey = ''; await loadFiles(true); toast(n + ' dosya silindi');
+    b.disabled = false; filesKey = ''; await loadFiles(true); toast(t('tDeletedN', { n }));
   };
 }
 bulkDelete('#clearSend', 'send', () => files.send);
@@ -696,11 +761,24 @@ bulkDelete('#clearRecv', 'recv', () => files.recv);
 $('#dlAll').onclick = downloadAll;
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { refreshState(); loadFiles(true); } });
 
+function rerender() {
+  if (!role) return;
+  setupNodes(); if (role === 'host') renderHost(); renderLists(); renderLink(); items.forEach(paintItem);
+}
+$('#langBtn').onclick = e => { e.stopPropagation(); $('#langMenu').classList.contains('hidden') ? openLang() : closeLang(); };
+document.addEventListener('click', e => { if (!e.target.closest('#langMenu')) closeLang(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeLang(); $('#langBtn').focus(); } });
+
 hydrateIcons();
-refreshState().then(() => loadFiles(true));
-setInterval(refreshState, 2500);
-setInterval(loadFiles, 3000);
-setInterval(() => loadFiles(true), 30000);
+(async () => {
+  try { BASE = await loadDict('en'); } catch (_) {}
+  await setLang(pickLang(), false);
+  document.documentElement.style.visibility = 'visible';
+  await refreshState(); loadFiles(true);
+  setInterval(refreshState, 2500);
+  setInterval(loadFiles, 3000);
+  setInterval(() => loadFiles(true), 30000);
+})();
 </script>
 </body>
 </html>
