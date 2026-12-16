@@ -2,7 +2,7 @@
 
 **Send files between your phone and computer over Wi-Fi. No app, no cloud, original quality.**
 
-*Aktar* is Turkish for "transfer it" (pronounced **AK-tar**). Türkçe: [README.tr.md](README.tr.md) · *Gönder gelsin.*
+*Aktar* comes from the Turkish verb "aktarmak", which means to carry or convey: to pass or send something from one place to another (pronounced **AK-tar**). Türkçe: [README.tr.md](README.tr.md) · *Gönder gelsin.*
 
 Run one small program on your computer, scan the QR code with your phone, and move photos, videos and files in both directions at full quality. Nothing is installed on the phone and nothing leaves your local network.
 

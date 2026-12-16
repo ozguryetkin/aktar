@@ -2,7 +2,7 @@
 
 **Telefon ile bilgisayar arasında Wi-Fi üzerinden dosya aktar. Uygulama yok, bulut yok, orijinal kalite.**
 
-*Aktar*, "aktar onu" demektir (okunuşu **AK-tar**). English: [README.md](README.md) · *Gönder gelsin.*
+*Aktar*, Türkçede "aktarmak" fiilinden gelir ve taşımak, iletmek anlamlarına gelir; bir şeyin bir yerden başka bir yere geçirilmesi, gönderilmesi olarak kullanılır (okunuşu **AK-tar**). English: [README.md](README.md) · *Gönder gelsin.*
 
 Bilgisayarda küçük bir programı çalıştır, telefonla QR kodu okut; fotoğraf, video ve dosyaları iki yönde, kalite kaybı olmadan aktar. Telefona hiçbir şey kurulmaz, hiçbir veri yerel ağdan dışarı çıkmaz.
 
