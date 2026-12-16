@@ -1,8 +1,14 @@
 name: Release
-# Push a tag like v1.0.0 to build all platforms and publish a GitHub Release.
+# Either push a tag like v1.0.0, or use Actions > Release > Run workflow and type a version.
+# Builds all platforms and publishes a GitHub Release.
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version tag to create, e.g. v1.0.0"
+        required: true
 permissions:
   contents: write
 jobs:
@@ -29,4 +35,5 @@ jobs:
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --title "Aktar $GITHUB_REF_NAME" --generate-notes
+          VERSION: ${{ inputs.version || github.ref_name }}
+        run: gh release create "$VERSION" dist/* --target "$GITHUB_SHA" --title "Aktar $VERSION" --generate-notes
