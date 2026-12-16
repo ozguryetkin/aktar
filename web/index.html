@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#14213D">
+<title>Aktar</title>
+<style>
+:root{
+  --paper:#EEF1F0; --surface:#FFFFFF; --ink:#14213D; --ink2:#53607C; --line:#D8DEDC;
+  --navy:#14213D; --navy2:#1E2F57; --gold:#FFB703; --ok:#0E9F7E; --err:#D64545;
+  --btn-bg:#14213D; --btn-ink:#FFFFFF; --soft:#E3E9E7; --focus:#FFB703;
+  --t-image:#0E8F86; --t-video:#6C4BD6; --t-audio:#C23B72; --t-doc:#2F5FD0; --t-zip:#B7791F; --t-other:#6B7690;
+  --font:"Segoe UI Variable Display","SF Pro Rounded",ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --nav-h:0px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#0A101D; --surface:#111A2C; --ink:#E9EDF6; --ink2:#9AA6BF; --line:#22304A;
+    --navy:#16233F; --navy2:#1E2F57; --btn-bg:#FFB703; --btn-ink:#14213D; --soft:#18243D;
+    --t-image:#2BC4B8; --t-video:#9B84F5; --t-audio:#EE6FA1; --t-doc:#6B93F2; --t-zip:#F0B24A; --t-other:#8A95AE;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--font);
+  font-variant-numeric:tabular-nums;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + var(--nav-h)) env(safe-area-inset-left)}
+body.has-nav{--nav-h:68px}
+.hidden{display:none!important}
+.ic{display:inline-grid;place-items:center;width:1.25em;height:1.25em;flex:none}
+.ic svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- üst bar ---------- */
+.wrap{max-width:1040px;margin:0 auto;padding-left:20px;padding-right:20px}
+.top{display:flex;align-items:center;justify-content:space-between;padding-top:18px;padding-bottom:6px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px;letter-spacing:-.02em}
+.logo{width:34px;height:34px;border-radius:11px;background:var(--navy);display:grid;place-items:center;color:var(--gold)}
+.logo svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pill{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);color:var(--ink2)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--ink2);opacity:.6}
+.pill.ok{color:var(--ink)} .pill.ok i{background:var(--ok);opacity:1}
+.pill.bad{color:var(--err)} .pill.bad i{background:var(--err);opacity:1}
+.banner{background:var(--err);color:#fff;font-weight:600;font-size:14px;text-align:center;padding:9px 16px}
+
+/* ---------- bağlantı şeridi (imza öğe) ---------- */
+.link{display:grid;grid-template-columns:auto 1fr auto;align-items:start;column-gap:14px;padding:22px 0 8px}
+.node{display:grid;justify-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink2);min-width:64px}
+.node b{width:52px;height:52px;border-radius:17px;background:var(--navy);color:#fff;display:grid;place-items:center;transition:background .3s}
+.node b .ic{width:26px;height:26px}
+.link[data-s=busy] .node b{background:var(--navy2)}
+.track{position:relative;height:52px;display:grid;align-content:center}
+.track::before{content:"";height:3px;border-radius:3px;
+  background:repeating-linear-gradient(90deg,var(--ink2) 0 7px,transparent 7px 14px);opacity:.45;transition:opacity .3s}
+.link[data-s=ok] .track::before,.link[data-s=busy] .track::before{background:var(--ok);opacity:1}
+.link[data-s=busy] .track::before{background:linear-gradient(90deg,var(--ok),var(--ok))}
+.track i{position:absolute;top:calc(50% - 5px);left:0;width:10px;height:10px;border-radius:50%;background:var(--gold);opacity:0;box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 28%,transparent)}
+.link[data-s=busy] .track i{animation:flow 1.5s linear infinite}
+.link[data-s=busy] .track i:nth-child(2){animation-delay:.5s}
+.link[data-s=busy] .track i:nth-child(3){animation-delay:1s}
+.link[data-s=busy].rev .track i{animation-direction:reverse}
+@keyframes flow{0%{left:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:calc(100% - 10px);opacity:0}}
+.linktxt{grid-column:1/-1;text-align:center;margin:10px 0 0;font-size:15px;color:var(--ink2);min-height:1.5em}
+.linktxt b{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){
+  .link[data-s=busy] .track i{animation:none;opacity:1;left:calc(50% - 5px)}
+}
+
+/* ---------- genel ---------- */
+main{padding:14px 0 56px}
+h2{margin:0;font-size:22px;line-height:1.2;letter-spacing:-.015em;font-weight:750}
+.lead{color:var(--ink2);margin:6px 0 0;font-size:15px;max-width:52ch}
+.sec{padding:0}
+.sec+.sec{margin-top:34px;padding-top:30px;border-top:1px solid var(--line)}
+.xfer{margin-bottom:34px;padding-bottom:30px;border-bottom:1px solid var(--line)}
+.sec-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.sec-h>div{min-width:0}
+.sec-h .btn{white-space:nowrap;flex:none}
+#recvDir{font-size:13px;overflow-wrap:anywhere}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btn.warn{background:var(--err);color:#fff;box-shadow:none}
+.btn.warn:hover{background:var(--err);filter:brightness(1.1)}
+.btn{font:inherit;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;cursor:pointer;
+  min-height:48px;padding:0 20px;border-radius:14px;background:var(--btn-bg);color:var(--btn-ink);text-decoration:none;
+  transition:transform .08s,filter .15s}
+.btn:hover{filter:brightness(1.08)} .btn:active{transform:scale(.98)}
+.btn.block{width:100%}
+.btn.big{min-height:64px;font-size:18px;border-radius:18px}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.alt:hover{background:var(--soft);filter:none}
+.btn.sm{min-height:40px;padding:0 14px;font-size:14px;border-radius:12px}
+.btn[disabled]{opacity:.55;cursor:default}
+.icbtn{font:inherit;border:0;background:transparent;color:var(--ink2);cursor:pointer;width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
+.icbtn:hover{background:var(--soft);color:var(--ink)}
+.icbtn.danger:hover,.icbtn.armed{background:color-mix(in srgb,var(--err) 14%,transparent);color:var(--err)}
+.armed-txt{font-size:13px;font-weight:700;color:var(--err);padding:0 8px;white-space:nowrap}
+
+/* ---------- bilgisayar: yerleşim ---------- */
+.host{display:grid;gap:34px}
+@media(min-width:920px){.host{grid-template-columns:372px 1fr;align-items:start;gap:44px}.pair{position:sticky;top:18px}}
+
+/* eşleştirme paneli */
+.pair{background:var(--navy);color:#fff;border-radius:26px;padding:26px 24px 22px}
+.pair h2{color:#fff}
+.pair .lead{color:#B6C0DA}
+.pair ol{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:s}
+.pair li{counter-increment:s;display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:15px;color:#DCE3F4}
+.pair li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--gold);color:var(--navy);font-weight:800;font-size:13px;display:grid;place-items:center}
+.qrwrap{margin:20px auto 4px;background:#fff;border-radius:20px;padding:14px;width:min(100%,292px)}
+.qrwrap img{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated}
+.pair-ok{display:flex;align-items:center;gap:12px;margin-top:16px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.08)}
+.pair-ok .dot{width:12px;height:12px;border-radius:50%;background:#35D3A8;box-shadow:0 0 0 5px rgba(53,211,168,.2)}
+.pair-ok b{display:block;font-size:16px} .pair-ok span{font-size:14px;color:#B6C0DA}
+.pair-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.pair .btn.alt{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28)}
+.pair .btn.alt:hover{background:rgba(255,255,255,.1)}
+.pair details{margin-top:16px;border-top:1px solid rgba(255,255,255,.14);padding-top:12px;font-size:14px;color:#B6C0DA}
+.pair summary{cursor:pointer;font-weight:600;color:#DCE3F4;padding:6px 0}
+.pair details p{margin:8px 0}
+.pair select{font:inherit;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px 10px;width:100%}
+.pair select option{color:#14213D}
+
+/* bırakma alanı */
+.drop{display:grid;justify-items:center;gap:12px;text-align:center;padding:30px 20px;border-radius:20px;cursor:pointer;
+  border:2px dashed color-mix(in srgb,var(--ink2) 45%,transparent);background:transparent;transition:.15s}
+.drop:hover{border-color:var(--ink);background:var(--soft)}
+.drop .ic{width:34px;height:34px;color:var(--ink2)}
+.drop strong{font-size:18px;letter-spacing:-.01em}
+.drop span.s{color:var(--ink2);font-size:14px}
+
+/* dosya listesi (düz satırlar) */
+.files{list-style:none;margin:0;padding:0}
+.files li{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.files li:first-child{border-top:0}
+.files li.new{animation:hi 3s ease-out}
+@keyframes hi{0%,60%{background:color-mix(in srgb,var(--gold) 26%,transparent)}100%{background:transparent}}
+.tile{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;font-size:12px;font-weight:800;letter-spacing:.02em;
+  color:var(--c,var(--t-other));background:color-mix(in srgb,var(--c,var(--t-other)) 15%,transparent)}
+.tile[data-k=image]{--c:var(--t-image)} .tile[data-k=video]{--c:var(--t-video)} .tile[data-k=audio]{--c:var(--t-audio)}
+.tile[data-k=doc]{--c:var(--t-doc)} .tile[data-k=zip]{--c:var(--t-zip)}
+.fn{min-width:0}
+.fn .n{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fn .m{font-size:13.5px;color:var(--ink2)}
+.acts{display:flex;align-items:center;gap:4px}
+.empty{display:grid;justify-items:center;text-align:center;gap:6px;padding:26px 10px;color:var(--ink2);font-size:15px}
+.empty .ic{width:30px;height:30px;opacity:.6}
+.empty b{color:var(--ink);font-size:16px}
+.tipbox{font-size:14px;color:var(--ink2);background:var(--soft);border-radius:14px;padding:12px 14px;margin:0 0 14px}
+.tipbox b{color:var(--ink)}
+
+/* aktarımlar */
+.tr{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.tr:first-child{border-top:0}
+.tr .tn{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin:7px 0 5px}
+.bar i{display:block;height:100%;width:0;border-radius:6px;background:var(--navy);transition:width .2s}
+@media (prefers-color-scheme:dark){.bar i{background:var(--gold)}}
+.tr[data-st=done] .bar i{background:var(--ok)} .tr[data-st=error] .bar i{background:var(--err)}
+.tr .tm{font-size:13.5px;color:var(--ink2)} .tr[data-st=error] .tm{color:var(--err);font-weight:600}
+.tr .okmark{color:var(--ok);width:44px;height:44px;display:grid;place-items:center}
+
+/* ---------- telefon ---------- */
+.dev{max-width:560px;margin:0 auto}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
+  display:grid;grid-template-columns:1fr 1fr;padding:6px 10px calc(6px + env(safe-area-inset-bottom));gap:6px}
+.tab{font:inherit;border:0;background:transparent;color:var(--ink2);display:grid;justify-items:center;gap:2px;padding:8px 0 6px;border-radius:14px;cursor:pointer;position:relative;font-weight:650;font-size:13px}
+.tab .ic{width:26px;height:26px}
+.tab[aria-selected=true]{color:var(--ink)}
+.tab[aria-selected=true]::before{content:"";position:absolute;top:-7px;left:30%;right:30%;height:3px;border-radius:3px;background:var(--gold)}
+.badge{position:absolute;top:2px;left:calc(50% + 10px);min-width:20px;height:20px;border-radius:10px;background:var(--gold);color:var(--navy);font-size:12px;font-weight:800;display:grid;place-items:center;padding:0 5px}
+.mini{position:fixed;left:12px;right:12px;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 8px);z-index:19;background:var(--navy);color:#fff;border:0;font:inherit;
+  border-radius:16px;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 28px rgba(0,0,0,.28);cursor:pointer;text-align:left;width:calc(100% - 24px)}
+.mini .bar{flex:1;margin:0;background:rgba(255,255,255,.2)} .mini .bar i{background:var(--gold)}
+.mini span{font-size:14px;font-weight:650;white-space:nowrap}
+.hero-pick{display:grid;gap:12px}
+.hero-pick .s{color:var(--ink2);font-size:14.5px;text-align:center}
+
+/* ---------- bildirim, perde ---------- */
+.toasts{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 18px);display:grid;justify-items:center;gap:8px;z-index:50;pointer-events:none;padding:0 16px}
+body.has-mini .toasts{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 76px)}
+.toast{pointer-events:auto;background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:14px;font-weight:600;font-size:15px;max-width:min(92vw,440px);
+  box-shadow:0 10px 30px rgba(0,0,0,.25);animation:tin .22s ease-out}
+.toast.err{background:var(--err);color:#fff}
+@keyframes tin{from{transform:translateY(10px);opacity:0}}
+.veil{position:fixed;inset:0;z-index:60;background:color-mix(in srgb,var(--navy) 88%,transparent);display:grid;place-items:center;padding:24px}
+.veil div{border:3px dashed var(--gold);border-radius:30px;width:100%;max-width:640px;padding:60px 24px;text-align:center;color:#fff;font-size:26px;font-weight:800;letter-spacing:-.01em}
+.veil small{display:block;font-size:16px;font-weight:500;color:#B6C0DA;margin-top:8px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:560px){.wrap{padding-left:16px;padding-right:16px}.node{min-width:56px}}
+</style>
+</head>
+<body>
+
+<header class="wrap top">
+  <div class="brand"><span class="logo"><svg viewBox="0 0 24 24"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></svg></span>Aktar</div>
+  <div class="pill" id="pill"><i></i><span id="pillTxt">Bağlanıyor…</span></div>
+</header>
+<div class="banner hidden" id="offline" role="alert">Bağlantı koptu. Yeniden deneniyor…</div>
+
+<div class="wrap">
+  <section class="link" id="link" data-s="wait" aria-label="Bağlantı durumu">
+    <div class="node"><b id="nodeL"></b><span id="nodeLt"></span></div>
+    <div class="track" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="node"><b id="nodeR"></b><span id="nodeRt"></span></div>
+    <p class="linktxt" id="linkTxt" aria-live="polite"></p>
+  </section>
+
+  <main>
+    <!-- BİLGİSAYAR -->
+    <div class="host hidden" id="hostView">
+      <aside class="pair" id="pair">
+        <h2 id="pairTitle">Telefonunu bağla</h2>
+        <p class="lead" id="pairLead">Üç adımda hazır. Dosyaların internete çıkmaz, doğrudan telefona gider.</p>
+        <div id="pairSteps">
+          <ol>
+            <li><span>Telefon ve bilgisayar aynı Wi-Fi’da olsun.</span></li>
+            <li><span>Telefonun kamerasını QR koda tut.</span></li>
+            <li><span>Uyarı çıkarsa <b>Gelişmiş</b>’e, sonra <b>Devam et</b>’e dokun.</span></li>
+          </ol>
+        </div>
+        <div class="pair-ok hidden" id="pairOk"><span class="dot"></span><div><b id="devCount"></b><span>Dosya aktarmaya hazır.</span></div></div>
+        <div class="qrwrap" id="qrwrap"><img id="qr" alt="Telefonla okutulacak QR kod" width="260" height="260"></div>
+        <div class="pair-act hidden" id="pairAct">
+          <button class="btn alt sm" id="showQr" type="button">Başka cihaz bağla</button>
+          <button class="btn alt sm" id="revoke" type="button">Bağlantıları kes</button>
+        </div>
+        <details>
+          <summary>Telefon bağlanamıyor mu?</summary>
+          <p>Önce ikisinin aynı Wi-Fi’da olduğundan emin ol. Windows güvenlik duvarı sorduğunda <b>Özel ağlar</b> için izin ver. Hâlâ olmuyorsa başka bir ağ adresi dene:</p>
+          <select id="ipSel" aria-label="Ağ adresi"></select>
+          <p style="margin-top:12px">QR 15 dakika geçerli ve tek kullanımlık. Eski bir QR çalışmazsa <button class="btn alt sm" id="newQr" type="button" style="min-height:32px;padding:0 10px">yeni QR üret</button></p>
+        </details>
+      </aside>
+
+      <div>
+        <section class="xfer hidden" id="trSecH"><div class="sec-h"><h2>Aktarımlar</h2><button class="btn alt sm" data-clear type="button">Bitenleri temizle</button></div><div id="trListH"></div></section>
+
+        <section class="sec">
+          <div class="sec-h"><div><h2>Telefona gönder</h2><p class="lead">Dosyalar orijinal kalitede gider. Telefonda “Al” sekmesinde görünür.</p></div><button class="btn alt sm hidden" id="clearSend" type="button"><span class="ic" data-i="trash"></span><span class="lbl">Hepsini sil</span></button></div>
+          <div class="drop" id="dropHost" role="button" tabindex="0">
+            <span class="ic" data-i="upload"></span>
+            <strong>Dosyaları buraya sürükle</strong>
+            <span class="s">ya da panodan yapıştır (Ctrl+V)</span>
+            <span class="btn sm" style="margin-top:4px">Dosya seç</span>
+          </div>
+          <ul class="files" id="sendHost" style="margin-top:8px"></ul>
+        </section>
+
+        <section class="sec">
+          <div class="sec-h"><div><h2>Telefondan gelenler</h2><p class="lead" id="recvDir"></p></div><div class="hbtns"><button class="btn alt sm" id="openRecv" type="button"><span class="ic" data-i="folder"></span>Klasörü aç</button><button class="btn alt sm hidden" id="clearRecv" type="button"><span class="ic" data-i="trash"></span><span class="lbl">Hepsini sil</span></button></div></div>
+          <ul class="files" id="recvHost"></ul>
+        </section>
+      </div>
+    </div>
+
+    <!-- TELEFON -->
+    <div class="dev hidden" id="devView">
+      <div id="paneSend">
+        <section class="sec">
+          <div class="hero-pick">
+            <button class="btn big block" id="pick" type="button"><span class="ic" data-i="upload"></span>Dosya, foto veya video seç</button>
+            <p class="s">Sıkıştırılmadan, orijinal kalitede bilgisayara gider.</p>
+          </div>
+          <div class="tipbox hidden" id="iosTip" style="margin-top:16px"><b>iPhone’da orijinal kalite:</b> Fotoğraf seçici bazen HEIC’i JPEG’e çevirir. Bunu önlemek için <i>Ayarlar › Fotoğraflar › Mac’e veya PC’ye aktar › Orijinalleri koru</i> seçili olsun. “Dosyalar” uygulamasından seçilenler olduğu gibi gider.</div>
+        </section>
+        <section class="sec hidden" id="trSecD"><div class="sec-h"><h2>Gönderilenler</h2><button class="btn alt sm" data-clear type="button">Temizle</button></div><div id="trListD"></div></section>
+      </div>
+      <div id="paneRecv" class="hidden">
+        <section class="sec">
+          <div class="sec-h"><div><h2>Bilgisayardan gelenler</h2><p class="lead">Bilgisayardaki Aktar ekranına dosya bırakınca burada görünür.</p></div></div>
+          <div class="tipbox hidden" id="shareTip"><b>Kaydet</b> fotoğraf ve videoları galerine ekler. <b>İndir</b> dosyayı olduğu gibi indirir.</div>
+          <button class="btn alt block hidden" id="dlAll" type="button" style="margin-bottom:6px"><span class="ic" data-i="download"></span><span id="dlAllTxt">Tümünü indir</span></button>
+          <ul class="files" id="sendDev"></ul>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<nav class="tabs hidden" id="tabs" role="tablist" aria-label="Bölümler">
+  <button class="tab" role="tab" id="tabSend" aria-selected="true" type="button"><span class="ic" data-i="upload"></span>Gönder</button>
+  <button class="tab" role="tab" id="tabRecv" aria-selected="false" type="button"><span class="ic" data-i="download"></span>Al<span class="badge hidden" id="recvBadge"></span></button>
+</nav>
+<button class="mini hidden" id="mini" type="button"><span id="miniTxt"></span><div class="bar"><i id="miniBar"></i></div></button>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="veil hidden" id="veil"><div id="veilTxt"></div></div>
+<input type="file" id="file" multiple hidden>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------- simgeler (sabit, güvenli) ---------- */
+const ICON = {
+  laptop: '<rect x="4.5" y="5" width="15" height="10.5" rx="2"/><path d="M2.5 19h19"/>',
+  phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M10.8 18.4h2.4"/>',
+  upload: '<path d="M12 16V4M7.5 8.5 12 4l4.5 4.5M5 20h14"/>',
+  download: '<path d="M12 4v12M7.5 11.5 12 16l4.5-4.5M5 20h14"/>',
+  share: '<path d="M12 14.5V3.5M8.2 7 12 3.2 15.8 7M7 11H6a1 1 0 0 0-1 1v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a1 1 0 0 0-1-1h-1"/>',
+  trash: '<path d="M4.5 7h15M10 11v6M14 11v6M6.5 7l.9 11.2A2 2 0 0 0 9.4 20h5.2a2 2 0 0 0 2-1.8L17.5 7M9 7V4.5h6V7"/>',
+  folder: '<path d="M3 7.5A2 2 0 0 1 5 5.5h3.8l2 2H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
+  x: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  retry: '<path d="M4.5 12a7.5 7.5 0 1 0 2.6-5.7M4.5 4.5v4h4"/>',
+  inbox: '<path d="M3.5 13.5 6 5.5h12l2.5 8M3.5 13.5V18a1.5 1.5 0 0 0 1.5 1.5h14a1.5 1.5 0 0 0 1.5-1.5v-4.5M3.5 13.5H8l1 2h6l1-2h4.5"/>'
+};
+function icon(n) { const s = el('span', 'ic'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = '<svg viewBox="0 0 24 24">' + ICON[n] + '</svg>'; return s; }
+function hydrateIcons(root = document) { $$('[data-i]', root).forEach(n => { if (!n.firstChild) { n.innerHTML = '<svg viewBox="0 0 24 24">' + ICON[n.dataset.i] + '</svg>'; n.setAttribute('aria-hidden', 'true'); } }); }
+
+/* ---------- yardımcılar ---------- */
+const fmtSize = n => { const u = ['B', 'KB', 'MB', 'GB', 'TB']; let i = 0; while (n >= 1024 && i < 4) { n /= 1024; i++; } return (i ? n.toFixed(n < 10 ? 1 : 0) : n) + ' ' + u[i]; };
+const ago = ts => { const d = Date.now() / 1000 - ts; if (d < 45) return 'az önce'; if (d < 3600) return Math.round(d / 60) + ' dk önce'; if (d < 86400) return Math.round(d / 3600) + ' sa önce'; return new Date(ts * 1000).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }); };
+const fmtEta = s => !isFinite(s) || s < 0 ? '' : s < 60 ? Math.ceil(s) + ' sn' : s < 3600 ? Math.ceil(s / 60) + ' dk' : Math.floor(s / 3600) + ' sa ' + Math.ceil((s % 3600) / 60) + ' dk';
+const EXT = {
+  image: 'jpg jpeg png gif webp heic heif avif bmp svg dng raw tiff', video: 'mp4 mov mkv avi webm m4v 3gp mpg wmv',
+  audio: 'mp3 m4a wav flac aac ogg opus amr', doc: 'pdf doc docx xls xlsx ppt pptx txt md csv rtf odt apk', zip: 'zip rar 7z tar gz'
+};
+const extOf = n => { const i = n.lastIndexOf('.'); return i > 0 ? n.slice(i + 1).toLowerCase() : ''; };
+const kindOf = n => { const e = extOf(n); for (const k in EXT) if (EXT[k].split(' ').includes(e)) return k; return 'other'; };
+const MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', heic: 'image/heic', heif: 'image/heif', mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', m4v: 'video/x-m4v' };
+function tile(name) { const t = el('div', 'tile', (extOf(name) || 'dosya').slice(0, 4).toUpperCase()); t.dataset.k = kindOf(name); return t; }
+
+let toastTimer;
+function toast(msg, kind) {
+  const t = el('div', 'toast' + (kind === 'err' ? ' err' : ''), msg);
+  $('#toasts').appendChild(t);
+  setTimeout(() => t.remove(), kind === 'err' ? 6000 : 3500);
+}
+const vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (_) {} };
+
+/* ---------- genel durum ---------- */
+let role = null, lastGen = -1, tab = 'send', st = {}, fails = 0;
+let files = { send: [], recv: [] }, firstLoad = true, seen = new Set(), fresh = new Map();
+let lastDevices = 0, qrForced = false;
+const items = []; let running = false, wake = null, itemSeq = 0;
+
+async function api(path, opt) {
+  const r = await fetch(path, opt);
+  if (r.status === 401) { location.reload(); throw new Error('yetkisiz'); }
+  return r;
+}
+
+/* ---------- bağlantı şeridi ---------- */
+function summary() {
+  const act = items.filter(i => i.st === 'active' || i.st === 'queued');
+  const total = act.reduce((a, i) => a + i.size, 0), sent = act.reduce((a, i) => a + i.sent, 0);
+  const speed = (act.find(i => i.st === 'active') || {}).speed || 0;
+  return { n: act.length, total, sent, speed, pct: total ? Math.min(100, sent / total * 100) : 0, eta: speed ? (total - sent) / speed : NaN };
+}
+function renderLink() {
+  const L = $('#link'), host = role === 'host';
+  let s = summary(), incoming = false;
+  if (host && !s.n && st.incoming) { incoming = true; s = { n: st.incoming, total: 0, sent: st.incomingBytes, speed: 0, pct: 0, eta: NaN, bytes: st.incomingBytes }; }
+  const online = fails < 2;
+  const connected = host ? (st.devices > 0) : online;
+  let state = 'wait', txt;
+  if (!online) { state = 'wait'; txt = 'Bağlantı koptu. Wi-Fi’ı kontrol et.'; }
+  else if (s.n) {
+    state = 'busy';
+    const eta = fmtEta(s.eta);
+    txt = incoming ? '<b>Telefondan ' + s.n + ' dosya geliyor</b> · ' + fmtSize(s.bytes) + ' alındı'
+      : '<b>' + s.n + ' dosya</b> · %' + Math.floor(s.pct) + (s.speed ? ' · ' + fmtSize(s.speed) + '/sn' : '') + (eta ? ' · ' + eta + ' kaldı' : '');
+  } else if (connected) { state = 'ok'; txt = host ? '<b>Telefon bağlı.</b> Dosya bırak ya da telefondan gönder.' : '<b>Bilgisayara bağlısın.</b> Göndermeye hazır.'; }
+  else txt = 'Telefon bekleniyor. QR kodu okut.';
+  L.dataset.s = state;
+  L.classList.toggle('rev', (s.n > 0 && !host) || incoming);
+  $('#linkTxt').innerHTML = txt;
+  document.title = s.n && !incoming ? '%' + Math.floor(s.pct) + ' · Aktar' : 'Aktar';
+  const pill = $('#pill'); pill.className = 'pill' + (!online ? ' bad' : connected ? ' ok' : '');
+  $('#pillTxt').textContent = !online ? 'Bağlantı yok' : host ? (st.devices ? st.devices + ' cihaz bağlı' : 'Bekleniyor') : 'Bağlandı';
+  $('#offline').classList.toggle('hidden', online);
+  // mini çubuk (telefonda "Al" sekmesindeyken)
+  const showMini = role === 'device' && tab === 'recv' && s.n > 0 && !incoming;
+  $('#mini').classList.toggle('hidden', !showMini); document.body.classList.toggle('has-mini', showMini);
+  if (showMini) { $('#miniTxt').textContent = s.n + ' dosya gönderiliyor · %' + Math.floor(s.pct); $('#miniBar').style.width = s.pct + '%'; }
+}
+function setupNodes() {
+  const host = role === 'host';
+  const put = (b, t, name, label) => { b.innerHTML = ''; b.appendChild(icon(name)); t.textContent = label; };
+  put($('#nodeL'), $('#nodeLt'), 'laptop', host ? 'Bu bilgisayar' : 'Bilgisayar');
+  put($('#nodeR'), $('#nodeRt'), 'phone', host ? 'Telefon' : 'Bu telefon');
+}
+
+/* ---------- durum sorgusu ---------- */
+async function refreshState() {
+  try { st = await (await api('/api/state')).json(); fails = 0; }
+  catch (e) { fails++; renderLink(); return; }
+  if (role !== st.role) {
+    role = st.role; setupNodes();
+    $('#hostView').classList.toggle('hidden', role !== 'host');
+    $('#devView').classList.toggle('hidden', role !== 'device');
+    $('#tabs').classList.toggle('hidden', role !== 'device');
+    document.body.classList.toggle('has-nav', role === 'device');
+    if (role === 'device' && /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document) $('#iosTip').classList.remove('hidden');
+  }
+  if (role === 'host') renderHost();
+  renderLink();
+}
+function renderHost() {
+  if (st.gen !== lastGen) { lastGen = st.gen; $('#qr').src = '/api/qr.png?g=' + st.gen; }
+  const sel = $('#ipSel');
+  if (sel.dataset.k !== st.ips.join()) { sel.dataset.k = st.ips.join(); sel.innerHTML = ''; st.ips.forEach(ip => { const o = el('option', '', ip); o.value = ip; sel.appendChild(o); }); }
+  sel.value = st.ip;
+  const n = st.devices, connected = n > 0;
+  if (n > lastDevices && lastDevices >= 0 && !firstLoad) { toast('Telefon bağlandı'); vib(30); qrForced = false; }
+  lastDevices = n;
+  const showQr = !connected || qrForced;
+  $('#qrwrap').classList.toggle('hidden', !showQr);
+  $('#pairSteps').classList.toggle('hidden', connected);
+  $('#pairOk').classList.toggle('hidden', !connected);
+  $('#pairAct').classList.toggle('hidden', !connected);
+  $('#showQr').textContent = showQr && connected ? 'QR’ı gizle' : 'Başka cihaz bağla';
+  $('#pairTitle').textContent = connected ? 'Telefon bağlı' : 'Telefonunu bağla';
+  $('#pairLead').classList.toggle('hidden', connected);
+  $('#devCount').textContent = n + (n > 1 ? ' cihaz bağlı' : ' cihaz bağlı');
+  $('#recvDir').textContent = st.recvDir;
+}
+
+/* ---------- dosya listeleri ---------- */
+function armedDelete(btn, onGo) {
+  let armed = false, timer;
+  btn.onclick = () => {
+    if (!armed) {
+      armed = true; btn.classList.add('armed'); btn.setAttribute('aria-label', 'Silmeyi onayla');
+      const t = el('span', 'armed-txt', 'Silinsin mi?'); btn.before(t);
+      timer = setTimeout(() => { armed = false; btn.classList.remove('armed'); t.remove(); }, 3500);
+    } else { clearTimeout(timer); onGo(); }
+  };
+}
+function listRow(f, d, mode) {
+  const li = el('li'); if (fresh.has(d + f.name + f.mod)) li.classList.add('new');
+  const fn = el('div', 'fn'); fn.append(el('div', 'n', f.name), el('div', 'm', fmtSize(f.size) + ' · ' + ago(f.mod)));
+  const acts = el('div', 'acts');
+  const url = '/dl?d=' + d + '&name=' + encodeURIComponent(f.name);
+  if (mode === 'device') {
+    if (canShare(f)) {
+      const b = el('button', 'btn alt sm'); b.type = 'button'; b.append(icon('share'), document.createTextNode('Kaydet'));
+      b.title = 'Galeriye kaydet veya paylaş'; b.onclick = () => shareFile(f, url, b); acts.appendChild(b);
+    }
+    const a = el('a', 'btn sm'); a.href = url; a.setAttribute('download', f.name); a.append(icon('download'), document.createTextNode('İndir')); acts.appendChild(a);
+  } else if (mode === 'hostSend' || mode === 'hostRecv') {
+    const b = el('button', 'icbtn danger'); b.type = 'button'; b.setAttribute('aria-label', f.name + ' dosyasını bilgisayardan sil'); b.title = 'Bilgisayardan siler'; b.appendChild(icon('trash'));
+    armedDelete(b, async () => { await api('/api/delete?d=' + d + '&name=' + encodeURIComponent(f.name), { method: 'DELETE' }); filesKey = ''; loadFiles(); toast('Silindi'); });
+    acts.appendChild(b);
+  }
+  li.append(tile(f.name), fn, acts); return li;
+}
+function renderList(ul, arr, d, mode, emptyTitle, emptyText) {
+  ul.innerHTML = '';
+  if (!arr.length) {
+    const li = el('li'); li.style.display = 'block'; li.style.border = '0';
+    const e = el('div', 'empty'); e.append(icon('inbox'), el('b', '', emptyTitle), el('span', '', emptyText)); li.appendChild(e); ul.appendChild(li); return;
+  }
+  arr.forEach(f => ul.appendChild(listRow(f, d, mode)));
+}
+function renderLists() {
+  if (role === 'host') {
+    renderList($('#sendHost'), files.send, 'send', 'hostSend', 'Telefona gidecek dosya yok', 'Yukarıdaki alana dosya bırakınca telefonda görünür.');
+    renderList($('#recvHost'), files.recv, 'recv', 'hostRecv', 'Henüz bir şey gelmedi', 'Telefondan gönderilen dosyalar burada listelenir.');
+    for (const [id, arr] of [['#clearSend', files.send], ['#clearRecv', files.recv]]) {
+      const b = $(id); b.classList.toggle('hidden', !arr.length);
+      if (!b.dataset.armed) b.querySelector('.lbl').textContent = 'Hepsini sil';
+    }
+  } else if (role === 'device') {
+    renderList($('#sendDev'), files.send, 'send', 'device', 'Bilgisayardan dosya gelmedi', 'Bilgisayardaki Aktar ekranına dosya sürükle, burada belirir.');
+    const n = files.send.length, b = $('#recvBadge');
+    b.textContent = n; b.classList.toggle('hidden', !n || tab === 'recv');
+    $('#dlAll').classList.toggle('hidden', n < 2);
+    $('#dlAllTxt').textContent = 'Tümünü indir (' + n + ')';
+    $('#shareTip').classList.toggle('hidden', !files.send.some(canShare));
+  }
+}
+let filesKey = '';
+async function loadFiles(force) {
+  let data;
+  try { data = await (await api('/api/files')).json(); fails = 0; } catch (e) { fails++; renderLink(); return; }
+  const key = JSON.stringify(data);
+  if (key === filesKey && !force) return;
+  filesKey = key;
+  // yeni gelen dosyaları bul
+  const incoming = role === 'host' ? (data.recv || []) : data.send, d = role === 'host' ? 'recv' : 'send';
+  const newOnes = [];
+  incoming.forEach(f => { const k = d + f.name + f.mod; if (!seen.has(k)) { seen.add(k); if (!firstLoad) newOnes.push(f); } });
+  if (role === 'host') (data.send || []).forEach(f => seen.add('send' + f.name + f.mod));
+  newOnes.forEach(f => { fresh.set(d + f.name + f.mod, 1); setTimeout(() => fresh.delete(d + f.name + f.mod), 4000); });
+  if (newOnes.length) {
+    toast(role === 'host' ? (newOnes.length === 1 ? 'Telefondan bir dosya geldi' : 'Telefondan ' + newOnes.length + ' dosya geldi') : (newOnes.length === 1 ? 'Bilgisayardan bir dosya geldi' : 'Bilgisayardan ' + newOnes.length + ' dosya geldi'));
+    vib(40);
+  }
+  files = { send: data.send || [], recv: data.recv || [] };
+  firstLoad = false;
+  renderLists();
+}
+
+/* ---------- paylaş / toplu indir (telefon) ---------- */
+const coarse = matchMedia('(pointer:coarse)').matches;
+function canShare(f) {
+  if (!coarse || !navigator.share || !navigator.canShare) return false;
+  const k = kindOf(f.name); return (k === 'image' || k === 'video') && f.size <= 150 * 1024 * 1024;
+}
+async function shareFile(f, url, btn) {
+  btn.disabled = true; const old = btn.lastChild.textContent; btn.lastChild.textContent = 'Hazırlanıyor…';
+  try {
+    const blob = await (await fetch(url)).blob();
+    const file = new File([blob], f.name, { type: MIME[extOf(f.name)] || 'application/octet-stream' });
+    if (navigator.canShare({ files: [file] })) await navigator.share({ files: [file] });
+    else toast('Bu dosya türü paylaşılamıyor. İndir’i dene.', 'err');
+  } catch (e) { if (e.name !== 'AbortError') toast('Paylaşılamadı. İndir’i dene.', 'err'); }
+  finally { btn.disabled = false; btn.lastChild.textContent = old; }
+}
+async function downloadAll() {
+  const list = files.send.slice(); toast(list.length + ' dosya indiriliyor…');
+  for (const f of list) {
+    const a = document.createElement('a'); a.href = '/dl?d=send&name=' + encodeURIComponent(f.name); a.setAttribute('download', f.name);
+    document.body.appendChild(a); a.click(); a.remove(); await sleep(900);
+  }
+}
+
+/* ---------- aktarımlar ---------- */
+function trRow(it) {
+  const box = el('div', 'tr'); box.dataset.st = it.st;
+  const body = el('div'), nm = el('div', 'tn', it.name), bar = el('div', 'bar'), fill = el('i'), meta = el('div', 'tm');
+  bar.appendChild(fill); body.append(nm, bar, meta);
+  const side = el('div');
+  box.append(tile(it.name), body, side);
+  it.dom = { box, fill, meta, side };
+  return box;
+}
+function paintItem(it) {
+  const { box, fill, meta, side } = it.dom; box.dataset.st = it.st; side.innerHTML = '';
+  fill.style.width = (it.size ? Math.min(100, it.sent / it.size * 100) : (it.st === 'done' ? 100 : 0)) + '%';
+  const cancel = () => { const b = el('button', 'icbtn'); b.type = 'button'; b.setAttribute('aria-label', 'İptal et'); b.appendChild(icon('x')); b.onclick = () => cancelItem(it); side.appendChild(b); };
+  if (it.st === 'queued') { meta.textContent = fmtSize(it.size) + ' · sırada'; cancel(); }
+  else if (it.st === 'active') { meta.textContent = fmtSize(it.sent) + ' / ' + fmtSize(it.size) + (it.speed ? ' · ' + fmtSize(it.speed) + '/sn' : ''); cancel(); }
+  else if (it.st === 'done') { fill.style.width = '100%'; meta.textContent = fmtSize(it.size) + ' · gönderildi' + (it.saved && it.saved !== it.name ? ' (' + it.saved + ')' : ''); const m = el('div', 'okmark'); m.appendChild(icon('check')); side.appendChild(m); }
+  else if (it.st === 'error') {
+    meta.textContent = it.err || 'Gönderilemedi';
+    const b = el('button', 'icbtn'); b.type = 'button'; b.setAttribute('aria-label', 'Tekrar dene'); b.appendChild(icon('retry')); b.onclick = () => retryItem(it); side.appendChild(b);
+  }
+}
+function mounts() { return role === 'host' ? [$('#trListH'), $('#trSecH')] : [$('#trListD'), $('#trSecD')]; }
+function refreshTransferSection() {
+  const [list, sec] = mounts(); sec.classList.toggle('hidden', !items.length);
+  items.slice().reverse().forEach(it => { if (it.dom.box.parentNode !== list) list.appendChild(it.dom.box); });
+  // yeni olan en üstte
+  items.forEach(it => list.insertBefore(it.dom.box, list.firstChild));
+}
+function addItem(file) {
+  const it = { id: ++itemSeq, file, name: file.name, size: file.size, sent: 0, st: 'queued', speed: 0, uid: null, xhr: null, cancelled: false };
+  trRow(it); items.push(it); paintItem(it); return it;
+}
+function enqueue(list) {
+  const arr = [...list].filter(f => f && (f.size > 0 || f.type));
+  if (!arr.length) return;
+  arr.forEach(f => addItem(f)); refreshTransferSection(); if (role === 'device') { setTab('send'); }
+  run();
+}
+function cancelItem(it) {
+  it.cancelled = true;
+  if (it.xhr) try { it.xhr.abort(); } catch (_) {}
+  if (it.uid) fetch('/api/upload/cancel?id=' + it.uid, { method: 'POST' }).catch(() => {});
+  const i = items.indexOf(it); if (i >= 0) items.splice(i, 1); it.dom.box.remove();
+  if (!items.length) mounts()[1].classList.add('hidden');
+  renderLink();
+}
+function retryItem(it) {
+  const i = items.indexOf(it); if (i >= 0) items.splice(i, 1); it.dom.box.remove();
+  enqueue([it.file]);
+}
+$$('[data-clear]').forEach(b => b.onclick = () => {
+  for (let i = items.length - 1; i >= 0; i--) if (items[i].st === 'done' || items[i].st === 'error') { items[i].dom.box.remove(); items.splice(i, 1); }
+  if (!items.length) mounts()[1].classList.add('hidden'); renderLink();
+});
+
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9_-]/g, '');
+function sendChunk(it, off, blob, final, onProg) {
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest(); it.xhr = x;
+    x.open('POST', '/api/upload?id=' + it.uid + '&name=' + encodeURIComponent(it.name) + '&offset=' + off + '&final=' + (final ? 1 : 0));
+    x.upload.onprogress = e => e.lengthComputable && onProg(e.loaded);
+    x.onload = () => {
+      if (x.status === 200) return resolve(JSON.parse(x.responseText));
+      if (x.status === 401) { location.reload(); return; }
+      const err = new Error('HTTP ' + x.status);
+      if (x.status === 409) { try { err.size = JSON.parse(x.responseText).size; } catch (_) {} }
+      reject(err);
+    };
+    x.onerror = () => reject(new Error('ağ hatası'));
+    x.onabort = () => reject(new Error('iptal'));
+    x.send(blob);
+  });
+}
+async function uploadItem(it) {
+  it.uid = uid(); it.st = 'active'; paintItem(it);
+  const CH = 8 << 20, file = it.file; let off = 0, bad = 0, last = Date.now(), lastBytes = 0;
+  const tick = (done) => {
+    it.sent = done; const now = Date.now();
+    if (now - last >= 400) { const inst = (done - lastBytes) / ((now - last) / 1000); it.speed = it.speed ? it.speed * .6 + inst * .4 : inst; last = now; lastBytes = done; paintItem(it); renderLink(); }
+  };
+  for (;;) {
+    if (it.cancelled) return;
+    const end = Math.min(off + CH, file.size), fin = end >= file.size;
+    try {
+      const res = await sendChunk(it, off, file.slice(off, end), fin, l => tick(off + l));
+      if (fin) { it.sent = it.size; it.st = 'done'; it.saved = res.name; paintItem(it); return; }
+      off = end; bad = 0; tick(off);
+    } catch (e) {
+      if (it.cancelled) return;
+      if (++bad > 8) { it.st = 'error'; it.err = 'Bağlantı koptu. Tekrar dene.'; paintItem(it); return; }
+      await sleep(Math.min(1000 * bad, 5000));
+      if (e.size !== undefined) { off = e.size; continue; }
+      try {
+        const s = await (await fetch('/api/upload/status?id=' + it.uid)).json();
+        if (s.done) { it.sent = it.size; it.st = 'done'; it.saved = s.name; paintItem(it); return; }
+        off = s.size;
+      } catch (_) {}
+    }
+  }
+}
+async function run() {
+  if (running) return; running = true;
+  try { if (navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); } catch (_) {}
+  let ok = 0, bad = 0;
+  for (;;) {
+    const it = items.find(i => i.st === 'queued'); if (!it) break;
+    await uploadItem(it);
+    if (it.st === 'done') ok++; else if (it.st === 'error') bad++;
+    renderLink(); filesKey = ''; loadFiles();
+  }
+  running = false; try { wake && wake.release(); } catch (_) {}
+  renderLink();
+  if (ok) { toast(ok === 1 ? 'Gönderildi' : ok + ' dosya gönderildi'); vib([30, 40, 30]); }
+  if (bad) toast(bad + ' dosya gönderilemedi', 'err');
+}
+
+/* ---------- sekmeler ---------- */
+function setTab(t) {
+  tab = t;
+  $('#paneSend').classList.toggle('hidden', t !== 'send'); $('#paneRecv').classList.toggle('hidden', t !== 'recv');
+  $('#tabSend').setAttribute('aria-selected', t === 'send'); $('#tabRecv').setAttribute('aria-selected', t === 'recv');
+  renderLists(); renderLink(); window.scrollTo({ top: 0 });
+}
+$('#tabSend').onclick = () => setTab('send'); $('#tabRecv').onclick = () => setTab('recv');
+$('#mini').onclick = () => setTab('send');
+
+/* ---------- olaylar ---------- */
+const input = $('#file');
+input.onchange = () => { enqueue(input.files); input.value = ''; };
+$('#pick').onclick = () => input.click();
+const dz = $('#dropHost');
+dz.onclick = () => input.click();
+dz.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } };
+
+let dragDepth = 0;
+const veil = $('#veil');
+window.addEventListener('dragenter', e => { if (!e.dataTransfer || ![...e.dataTransfer.types].includes('Files')) return; e.preventDefault(); dragDepth++; $('#veilTxt').innerHTML = (role === 'host' ? 'Bırak, telefona gitsin' : 'Bırak, bilgisayara gitsin') + '<small>Orijinal kalitede gönderilir</small>'; veil.classList.remove('hidden'); });
+window.addEventListener('dragleave', () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) veil.classList.add('hidden'); });
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; veil.classList.add('hidden'); if (e.dataTransfer && e.dataTransfer.files.length) enqueue(e.dataTransfer.files); });
+window.addEventListener('paste', e => { const f = [...(e.clipboardData ? e.clipboardData.files : [])]; if (f.length) { e.preventDefault(); enqueue(f); } });
+
+$('#newQr').onclick = async () => { await api('/api/pair/new', { method: 'POST' }); toast('Yeni QR hazır'); refreshState(); };
+$('#ipSel').onchange = async e => { await api('/api/pair/new?ip=' + encodeURIComponent(e.target.value), { method: 'POST' }); refreshState(); };
+$('#showQr').onclick = () => { qrForced = !qrForced; renderHost(); };
+$('#openRecv').onclick = () => api('/api/open?d=recv', { method: 'POST' });
+(function () {
+  const b = $('#revoke'); let armed = false, timer;
+  b.onclick = async () => {
+    if (!armed) { armed = true; b.textContent = 'Emin misin? Tekrar dokun'; timer = setTimeout(() => { armed = false; b.textContent = 'Bağlantıları kes'; }, 3500); return; }
+    clearTimeout(timer); armed = false; b.textContent = 'Bağlantıları kes';
+    await api('/api/revoke', { method: 'POST' }); qrForced = false; toast('Tüm bağlantılar kesildi'); refreshState();
+  };
+})();
+function bulkDelete(btnSel, d, getList) {
+  const b = $(btnSel); let timer;
+  b.onclick = async () => {
+    const list = getList();
+    if (!b.dataset.armed) {
+      b.dataset.armed = '1'; b.classList.add('warn'); b.querySelector('.lbl').textContent = list.length + ' dosya bilgisayardan silinsin mi? Tekrar dokun';
+      timer = setTimeout(() => { delete b.dataset.armed; b.classList.remove('warn'); b.querySelector('.lbl').textContent = 'Hepsini sil'; }, 4000);
+      return;
+    }
+    clearTimeout(timer); delete b.dataset.armed; b.classList.remove('warn'); b.querySelector('.lbl').textContent = 'Siliniyor…'; b.disabled = true;
+    let n = 0;
+    for (const f of list) { try { await api('/api/delete?d=' + d + '&name=' + encodeURIComponent(f.name), { method: 'DELETE' }); n++; } catch (_) {} }
+    b.disabled = false; filesKey = ''; await loadFiles(true); toast(n + ' dosya silindi');
+  };
+}
+bulkDelete('#clearSend', 'send', () => files.send);
+bulkDelete('#clearRecv', 'recv', () => files.recv);
+$('#dlAll').onclick = downloadAll;
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { refreshState(); loadFiles(true); } });
+
+hydrateIcons();
+refreshState().then(() => loadFiles(true));
+setInterval(refreshState, 2500);
+setInterval(loadFiles, 3000);
+setInterval(() => loadFiles(true), 30000);
+</script>
+</body>
+</html>

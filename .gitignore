@@ -1,0 +1,11 @@
+# derlenmiş dosyalar
+dist/
+*.exe
+/aktar
+/aktar-*
+
+# editör / sistem
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
