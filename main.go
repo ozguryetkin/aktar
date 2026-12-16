@@ -1,3 +1,5 @@
+// Aktar — Özgür Yetkin tarafından geliştirildi. MIT lisansı.
+//
 // Aktar: bilgisayar <-> telefon arasında, kalite kaybı olmadan, yerel ağda dosya aktarımı.
 //
 // Bilgisayarda çalışır, QR kod gösterir. Telefon QR'ı okutup tarayıcıdan bağlanır.
@@ -926,7 +928,7 @@ func main() {
 	s.mu.Unlock()
 
 	fmt.Println()
-	fmt.Println("  Aktar çalışıyor")
+	fmt.Println("  Aktar çalışıyor  ·  Özgür Yetkin tarafından geliştirildi")
 	fmt.Println("  ─────────────────────────────────────────")
 	fmt.Println("  Bu bilgisayarda aç :", hostURL)
 	fmt.Println("  Telefondan bağlan   : ekrandaki QR kodu kamerayla okut")

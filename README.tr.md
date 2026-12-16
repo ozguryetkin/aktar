@@ -108,6 +108,10 @@ go build        # bulunduğun platform
 
 Çeviriler yapay zekâ destekli ilk taslaklardır; düzeltmeler çok değerlidir. Bir metni düzeltmek için `web/i18n/<kod>.json` dosyasını düzenle. Yeni dil eklemek için `web/i18n/en.json`’u `web/i18n/<kod>.json` olarak kopyala, değerleri çevir (`{yer tutucuları}` ve HTML etiketlerini koru), `web/index.html` içindeki `LANGS` listesine bir satır ekle ve `python3 scripts/check-i18n.py` çalıştır.
 
+## Geliştirici
+
+**Özgür Yetkin** tarafından geliştirildi.
+
 ## Lisans
 
-[MIT](LICENSE)
+[MIT](LICENSE) © 2026 Özgür Yetkin

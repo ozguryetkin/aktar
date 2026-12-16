@@ -108,6 +108,10 @@ Pushing a tag such as `v1.0.0` builds every platform with GitHub Actions and pub
 
 Translations are AI-assisted first drafts and corrections are very welcome. To fix a string, edit `web/i18n/<code>.json`. To add a language, copy `web/i18n/en.json` to `web/i18n/<code>.json`, translate the values (keep `{placeholders}` and HTML tags), add one line to the `LANGS` list in `web/index.html`, and run `python3 scripts/check-i18n.py`.
 
+## Author
+
+Created by **Özgür Yetkin**.
+
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) © 2026 Özgür Yetkin
