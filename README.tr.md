@@ -4,11 +4,25 @@
 
 **Telefon ile bilgisayar arasında Wi-Fi üzerinden dosya aktar. Uygulama yok, bulut yok, orijinal kalite.**
 
-*Aktar*, Türkçede "aktarmak" fiilinden gelir ve taşımak, iletmek anlamlarına gelir; bir şeyin bir yerden başka bir yere geçirilmesi, gönderilmesi olarak kullanılır (okunuşu **AK-tar**). English: [README.md](README.md) · *Gönder gelsin.*
+*Aktar*, Türkçede "aktarmak" fiilinden gelir ve taşımak, iletmek anlamlarına gelir; bir şeyin bir yerden başka bir yere geçirilmesi, gönderilmesi olarak kullanılır. English: [README.md](README.md) · *Gönder gelsin.*
 
 Bilgisayarda küçük bir programı çalıştır, telefonla QR kodu okut; fotoğraf, video ve dosyaları iki yönde, kalite kaybı olmadan aktar. Telefona hiçbir şey kurulmaz, hiçbir veri yerel ağdan dışarı çıkmaz.
 
 <p align="center"><img src="docs/img/tr-pc-pair.png" alt="Bilgisayardaki Aktar ekranı ve eşleştirme QR kodu" width="820"></p>
+
+## İndir (hazır, kurulum yok)
+
+Yeşil "Code › Download ZIP" düğmesini **kullanma**: o yalnızca kaynak kodu içerir. Bunun yerine sistemine uygun hazır programı indir:
+
+| Sistem | İndir |
+|---|---|
+| **Windows** (çoğu bilgisayar) | [**aktar-windows.zip**](https://github.com/ozguryetkin/aktar/releases/latest/download/aktar-windows.zip) |
+| Windows ARM | [aktar-windows-arm64.zip](https://github.com/ozguryetkin/aktar/releases/latest/download/aktar-windows-arm64.zip) |
+| **Mac**, Apple çipli (M1, M2, M3 …) | [aktar-mac-apple-silicon.tar.gz](https://github.com/ozguryetkin/aktar/releases/latest/download/aktar-mac-apple-silicon.tar.gz) |
+| Mac, Intel çipli | [aktar-mac-intel.tar.gz](https://github.com/ozguryetkin/aktar/releases/latest/download/aktar-mac-intel.tar.gz) |
+| Linux (64 bit) | [aktar-linux.tar.gz](https://github.com/ozguryetkin/aktar/releases/latest/download/aktar-linux.tar.gz) |
+
+Tüm sürümler ve sağlama toplamları: [Sürümler](https://github.com/ozguryetkin/aktar/releases). Windows’ta: zip’i ayıkla, `aktar.exe`’ye çift tıkla.
 
 ## Özellikler
 
@@ -22,7 +36,7 @@ Bilgisayarda küçük bir programı çalıştır, telefonla QR kodu okut; fotoğ
 
 ## Hızlı başlangıç
 
-1. [Sürümler](../../releases) sayfasından sistemine uygun dosyayı **indir** ve çalıştır. Windows’ta `aktar.exe`’ye çift tıkla. Tarayıcında QR kodlu Aktar sayfası açılır.
+1. Sistemine uygun dosyayı **indir** (yukarıya bak) ve çalıştır. Windows’ta zip’i ayıklayıp `aktar.exe`’ye çift tıkla. Tarayıcında QR kodlu Aktar sayfası açılır.
 2. Telefonunun kamerasıyla QR kodu **okut** (telefon aynı Wi-Fi’da olmalı).
 3. **Sertifikaya bir kez güven.** Aktar kendi güvenlik sertifikasını ürettiği için telefon ilk seferde uyarı verir ([Telefon uyarısı](#telefon-uyarısı)). Bağlantı yine şifrelidir.
 4. **Aktar.** Bilgisayardaki sayfa "Telefon bağlı" der.

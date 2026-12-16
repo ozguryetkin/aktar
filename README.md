@@ -4,11 +4,25 @@
 
 **Send files between your phone and computer over Wi-Fi. No app, no cloud, original quality.**
 
-*Aktar* comes from the Turkish verb "aktarmak", which means to carry or convey: to pass or send something from one place to another (pronounced **AK-tar**). Türkçe: [README.tr.md](README.tr.md) · *Gönder gelsin.*
+*Aktar* comes from the Turkish verb "aktarmak", which means to carry or convey: to pass or send something from one place to another. Türkçe: [README.tr.md](README.tr.md) · *Gönder gelsin.*
 
 Run one small program on your computer, scan the QR code with your phone, and move photos, videos and files in both directions at full quality. Nothing is installed on the phone and nothing leaves your local network.
 
 <p align="center"><img src="docs/img/en-pc-pair.png" alt="Aktar on the computer, showing the pairing QR code" width="820"></p>
+
+## Download (ready to use, nothing to install)
+
+Do **not** use the green "Code › Download ZIP" button: that only contains the source code. Download the ready-made program for your system instead:
+
+| System | Download |
+|---|---|
+| **Windows** (most PCs) | [**aktar-windows.zip**](https://github.com/ozguryetkin/aktar/releases/latest/download/aktar-windows.zip) |
+| Windows on ARM | [aktar-windows-arm64.zip](https://github.com/ozguryetkin/aktar/releases/latest/download/aktar-windows-arm64.zip) |
+| **Mac** with Apple chip (M1, M2, M3 …) | [aktar-mac-apple-silicon.tar.gz](https://github.com/ozguryetkin/aktar/releases/latest/download/aktar-mac-apple-silicon.tar.gz) |
+| Mac with Intel chip | [aktar-mac-intel.tar.gz](https://github.com/ozguryetkin/aktar/releases/latest/download/aktar-mac-intel.tar.gz) |
+| Linux (64-bit) | [aktar-linux.tar.gz](https://github.com/ozguryetkin/aktar/releases/latest/download/aktar-linux.tar.gz) |
+
+All versions and checksums: [Releases](https://github.com/ozguryetkin/aktar/releases). On Windows: unzip, then double-click `aktar.exe`.
 
 ## Features
 
@@ -22,7 +36,7 @@ Run one small program on your computer, scan the QR code with your phone, and mo
 
 ## Quick start
 
-1. **Download** the file for your system from the [Releases](../../releases) page and run it. On Windows, double-click `aktar.exe`. Your browser opens the Aktar page with a QR code.
+1. **Download** the file for your system (see above) and run it. On Windows, unzip and double-click `aktar.exe`. Your browser opens the Aktar page with a QR code.
 2. **Scan** the QR code with your phone's camera (the phone must be on the same Wi-Fi).
 3. **Trust the certificate once.** Aktar creates its own security certificate, so the phone shows a warning the first time (see [Phone warning](#phone-warning)). The connection is still encrypted.
 4. **Transfer.** The computer page now says the phone is connected.
