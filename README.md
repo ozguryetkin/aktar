@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/img/logo.png" alt="Aktar" width="360"></p>
+
 # Aktar
 
 **Send files between your phone and computer over Wi-Fi. No app, no cloud, original quality.**

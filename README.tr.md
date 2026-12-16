@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/img/logo.png" alt="Aktar" width="360"></p>
+
 # Aktar
 
 **Telefon ile bilgisayar arasında Wi-Fi üzerinden dosya aktar. Uygulama yok, bulut yok, orijinal kalite.**

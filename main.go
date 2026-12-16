@@ -257,6 +257,19 @@ func i18nHandler() http.Handler {
 	}))
 }
 
+// assetsHandler: simgeler (favicon vb.) için herkese açık, yalnızca web/assets altındaki dosyalar.
+func assetsHandler() http.Handler {
+	sub, err := fs.Sub(webFS, "web/assets")
+	if err != nil {
+		return http.NotFoundHandler()
+	}
+	h := http.StripPrefix("/assets/", http.FileServer(http.FS(sub)))
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "public, max-age=86400")
+		h.ServeHTTP(w, r)
+	})
+}
+
 func (s *server) handleRoot(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path != "/" {
 		http.NotFound(w, r)
@@ -868,6 +881,7 @@ func main() {
 	mux.HandleFunc("/api/bye", s.hostOnly(s.handleBye))
 	mux.HandleFunc("/dl", s.auth(s.handleDownload))
 	mux.Handle("/i18n/", i18nHandler())
+	mux.Handle("/assets/", assetsHandler())
 	handler := secure(mux)
 	quiet := log.New(io.Discard, "", 0)
 
