@@ -47,11 +47,15 @@ Tüm sürümler ve sağlama toplamları: [Sürümler](https://github.com/ozgurye
 
 Telefonda **Dosya, foto veya video seç**’e dokun. Dosyalar kullanıcı klasöründeki `Aktar/Gelenler` klasörüne düşer; bilgisayar sayfasındaki **Klasörü aç** düğmesi onu açar.
 
+<p align="center"><img src="docs/media/aktar-demo-tr-phone-to-pc.gif" alt="Telefondan bilgisayara demo" width="820"></p>
+
 <p align="center"><img src="docs/img/tr-phone-send.png" alt="Telefonda Aktar, Gönder sekmesi" width="300"></p>
 
 ### Bilgisayardan telefona
 
 Dosyaları bilgisayar sayfasına sürükle (ya da yapıştır, ya da **Dosya seç**). Telefonda **Al** sekmesini aç, **İndir**’e dokun (fotoğraf ve videoları galeriye eklemek için **Kaydet**).
+
+<p align="center"><img src="docs/media/aktar-demo-tr-pc-to-phone.gif" alt="Bilgisayardan telefona demo" width="820"></p>
 
 <p align="center"><img src="docs/img/tr-phone-receive.png" alt="Telefonda Aktar, Al sekmesi" width="300"></p>
 
@@ -107,6 +111,10 @@ go build        # bulunduğun platform
 ## Çeviriler
 
 Çeviriler yapay zekâ destekli ilk taslaklardır; düzeltmeler çok değerlidir. Bir metni düzeltmek için `web/i18n/<kod>.json` dosyasını düzenle. Yeni dil eklemek için `web/i18n/en.json`’u `web/i18n/<kod>.json` olarak kopyala, değerleri çevir (`{yer tutucuları}` ve HTML etiketlerini koru), `web/index.html` içindeki `LANGS` listesine bir satır ekle ve `python3 scripts/check-i18n.py` çalıştır.
+
+## Yapay zekâ ile geliştirildi
+
+Aktar, **Özgür Yetkin** tarafından bir yapay zekâ asistanıyla ([Anthropic'in Claude'u](https://claude.ai/code), Claude Code üzerinden) birlikte tasarlanıp geliştirildi. Kod, arayüz ve çeviriler yapay zekâ desteğiyle yazıldı; geliştirici işi yönlendirdi, test etti ve sorumluluğunu taşıyor. Bir Windows bilgisayar ve Android telefonla elle denendi. macOS ve iPhone daha az test edildi, geri bildirimler çok değerli. İngilizce dışındaki 16 çeviri, anadil konuşuru tarafından henüz gözden geçirilmemiş yapay zekâ taslaklarıdır.
 
 ## Geliştirici
 

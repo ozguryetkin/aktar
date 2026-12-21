@@ -47,11 +47,15 @@ All versions and checksums: [Releases](https://github.com/ozguryetkin/aktar/rele
 
 On the phone, tap **Choose files, photos or videos**. Files arrive in the `Aktar/Gelenler` folder in your home directory ("Received"); the **Open folder** button on the computer page opens it.
 
+<p align="center"><img src="docs/media/aktar-demo-en-phone-to-pc.gif" alt="Phone to computer demo" width="820"></p>
+
 <p align="center"><img src="docs/img/en-phone-send.png" alt="Aktar on the phone, Send tab" width="300"></p>
 
 ### Computer → phone
 
 Drag files onto the computer page (or paste them, or press **Choose files**). On the phone open the **Receive** tab and tap **Download** (or **Save** to put photos and videos into the gallery).
+
+<p align="center"><img src="docs/media/aktar-demo-en-pc-to-phone.gif" alt="Computer to phone demo" width="820"></p>
 
 <p align="center"><img src="docs/img/en-phone-receive.png" alt="Aktar on the phone, Receive tab" width="300"></p>
 
@@ -107,6 +111,10 @@ Pushing a tag such as `v1.0.0` builds every platform with GitHub Actions and pub
 ## Translations
 
 Translations are AI-assisted first drafts and corrections are very welcome. To fix a string, edit `web/i18n/<code>.json`. To add a language, copy `web/i18n/en.json` to `web/i18n/<code>.json`, translate the values (keep `{placeholders}` and HTML tags), add one line to the `LANGS` list in `web/index.html`, and run `python3 scripts/check-i18n.py`.
+
+## Built with AI
+
+Aktar was designed and built by **Özgür Yetkin** together with an AI assistant ([Claude](https://claude.ai/code) by Anthropic, used through Claude Code). The code, the interface and the translations were written with AI assistance; the author directed the work, tested it and is responsible for it. It has been tested by hand on a Windows PC with an Android phone. macOS and iPhone are less tested, so reports are very welcome. The 16 non-English translations are AI-written first drafts that no native speaker has reviewed yet.
 
 ## Author
 
