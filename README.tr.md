@@ -77,10 +77,30 @@ Aktar kendi sertifikasını ürettiği için telefon tarayıcısı ilk bağlanı
 | iPhone / iPad (Safari) | *Ayrıntıları Göster* › *bu web sitesini ziyaret et* › *Web Sitesini Ziyaret Et* |
 | Android (Chrome) | *Gelişmiş* › *… sitesine ilerle (güvenli değil)* |
 
+## macOS: "Apple doğrulayamadı"
+
+İlk açılışta macOS **"aktar" Açılmadı: Apple, "aktar" öğesinin Mac'inize zarar verebilecek bir kötü amaçlı yazılım içermediğini doğrulayamadı** der. Aktar açık kaynaktır ama yıllık 99 dolarlık Apple Developer sertifikasıyla imzalı değildir; macOS imzasız her programda bu uyarıyı gösterir. Dosyada bir sorun olduğu anlamına gelmez. Şunlardan birini yap:
+
+**En kolayı: `Aktar-Mac.command` dosyasına çift tıkla** (v1.0.2 ve sonrası sürümlerde klasörün içinde). macOS sorarsa *Aç*'ı seç.
+
+**Terminal (her sürümde çalışır):**
+1. **Terminal** uygulamasını aç (`⌘ Boşluk`, *Terminal* yaz, Return).
+2. `cd ` yaz (sonunda boşluk olsun), Finder'dan ayıkladığın Aktar klasörünü Terminal penceresine sürükle ve Return'e bas.
+3. Şu iki satırı çalıştır:
+
+```bash
+xattr -cr .
+./aktar
+```
+
+**Ya da Sistem Ayarları'ndan:** `aktar`'ı bir kez açmayı dene, sonra *Sistem Ayarları › Gizlilik ve Güvenlik* bölümünde aşağı in, *Güvenlik* altında "aktar" yanındaki **Yine de Aç** düğmesine bas ve parolanla onayla.
+
+İlk seferden sonra normal açılır. Tarayıcıda QR kodlu sayfa görünür.
+
 ## İlk çalıştırma
 
 - **Windows:** Güvenlik Duvarı sorarsa **Özel ağlar** için izin ver. SmartScreen imzasız uygulama uyarısı verebilir: *Ek bilgi › Yine de çalıştır*.
-- **macOS:** "Gelen bağlantılara izin ver" sorusuna izin ver. Gatekeeper engellerse: `chmod +x aktar` ve `xattr -d com.apple.quarantine aktar`.
+- **macOS:** "Gelen bağlantılara izin ver" sorusuna izin ver. macOS ilk açılışı engeller, bkz. [macOS: "Apple doğrulayamadı"](#macos-apple-doğrulayamadı).
 - **Bağlanamıyor mu?** İkisinin de aynı Wi-Fi’da olduğundan emin ol ("istemci yalıtımı" olan misafir ağı olmasın). Bilgisayar sayfasındaki *Telefon bağlanamıyor mu?* bölümünde başka ağ adresleri de var.
 
 ## Seçenekler

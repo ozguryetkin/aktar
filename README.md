@@ -77,10 +77,30 @@ Because Aktar generates its own certificate, the phone's browser says the connec
 | iPhone / iPad (Safari) | *Show Details* › *visit this website* › *Visit Website* |
 | Android (Chrome) | *Advanced* › *Proceed to … (unsafe)* |
 
+## macOS: "Apple could not verify…"
+
+On the first launch macOS says **"aktar" Not Opened: Apple could not verify "aktar" is free of malware**. Aktar is open source but not signed with a paid Apple Developer certificate (US$99 a year), so macOS shows this for every unsigned program. It does not mean something is wrong with the file. Pick one of these:
+
+**Easiest: double-click `Aktar-Mac.command`** (included in the folder from release v1.0.2 or newer). If macOS asks, choose *Open*.
+
+**Terminal (works for every version):**
+1. Open the **Terminal** app (press `⌘ Space`, type *Terminal*, press Return).
+2. Type `cd ` (with a space), drag the extracted Aktar folder from Finder into the Terminal window, and press Return.
+3. Run these two lines:
+
+```bash
+xattr -cr .
+./aktar
+```
+
+**Or via System Settings:** try to open `aktar` once, then go to *System Settings › Privacy & Security*, scroll down to *Security*, click **Open Anyway** next to "aktar" and confirm with your password.
+
+After the first time, it opens normally. A browser page with the QR code appears.
+
 ## First run
 
 - **Windows:** if the firewall asks, allow access on **Private networks**. SmartScreen may warn about an unsigned app: *More info › Run anyway*.
-- **macOS:** allow incoming connections when asked. If Gatekeeper blocks the binary: `chmod +x aktar` and `xattr -d com.apple.quarantine aktar`.
+- **macOS:** allow incoming connections when asked. macOS will block the first launch, see [macOS: "Apple could not verify…"](#macos-apple-could-not-verify).
 - **Can't connect?** Make sure both devices are on the same Wi-Fi (not a guest network with "client isolation"). The computer page has a *Phone can't connect?* section with alternative network addresses.
 
 ## Options

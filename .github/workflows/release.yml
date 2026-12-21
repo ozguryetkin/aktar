@@ -28,8 +28,9 @@ jobs:
             n=${f%.exe}; mkdir "$n"; cp "$f" "$n/aktar.exe"; cp ../README.md ../README.tr.md ../LICENSE "$n/"; zip -qr "$n.zip" "$n"; rm -r "$n" "$f"
           done
           for f in aktar-mac-apple-silicon aktar-mac-intel aktar-linux; do
-            mkdir "$f-pkg"; cp "$f" "$f-pkg/aktar"; chmod +x "$f-pkg/aktar"; cp ../README.md ../README.tr.md ../LICENSE "$f-pkg/"
-            tar -czf "$f.tar.gz" "$f-pkg"; rm -r "$f-pkg" "$f"
+            mkdir Aktar; cp "$f" Aktar/aktar; chmod +x Aktar/aktar; cp ../README.md ../README.tr.md ../LICENSE Aktar/
+            case "$f" in aktar-mac-*) cp ../scripts/Aktar-Mac.command Aktar/; chmod +x Aktar/Aktar-Mac.command;; esac
+            tar -czf "$f.tar.gz" Aktar; rm -r Aktar "$f"
           done
           sha256sum * > SHA256SUMS.txt
       - name: Publish
